@@ -158,6 +158,28 @@
   <footer>
     <p>© 2026 Building Manager. All Rights Reserved.</p>
   </footer>
+<script type="module">
+  // Import the functions you need from the SDKs you need
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
+  import { getAnalytics } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-analytics.js";
+  // TODO: Add SDKs for Firebase products that you want to use
+  // https://firebase.google.com/docs/web/setup#available-libraries
 
+  // Your web app's Firebase configuration
+  // For Firebase JS SDK v7.20.0 and later, measurementId is optional
+  const firebaseConfig = {
+    apiKey: "AIzaSyAzxrZU9Sv3lg2IIqduAS0ibkBtPBthZoA",
+    authDomain: "virginland-d94d7.firebaseapp.com",
+    projectId: "virginland-d94d7",
+    storageBucket: "virginland-d94d7.firebasestorage.app",
+    messagingSenderId: "968181900591",
+    appId: "1:968181900591:web:323c64ca5267bbf244adda",
+    measurementId: "G-ZCF88WNR3Z"
+  };
+
+  // Initialize Firebase
+  const app = initializeApp(firebaseConfig);
+  const analytics = getAnalytics(app);
+</script>
 </body>
 </html>
