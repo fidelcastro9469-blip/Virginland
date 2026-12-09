@@ -308,7 +308,41 @@ window.showPage = function(page){
  document.getElementById(page).classList.remove("hidden");
 };
 
-window.registerUser = async function(){
+
+window.registerUser = async function() {
+  const name = document.getElementById("registerName").value.trim();
+  const email = document.getElementById("registerEmail").value.trim();
+  const password = document.getElementById("registerPassword").value;
+  const role = document.getElementById("registerRole").value;
+
+  try {
+    if (role !== "tenant") {
+      alert("Landlord accounts must be created by an authorized administrator.");
+      return;
+    }
+
+    const userCredential = await createUserWithEmailAndPassword(
+      auth, email, password
+    );
+
+    const user = userCredential.user;
+
+    await setDoc(doc(db, "users", user.uid), {
+      name: name,
+      email: user.email,
+      role: "tenant",
+      createdAt: serverTimestamp()
+    });
+
+    alert("Tenant account created successfully!");
+    showPage("login");
+
+  } catch (error) {
+    console.error("Registration error:", error);
+    alert("Registration failed: " + error.message);
+  }
+};
+  
  const name = document.getElementById("registerName").value.trim();
  const email = document.getElementById("registerEmail").value.trim();
  const password = document.getElementById("registerPassword").value;
