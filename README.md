@@ -467,16 +467,65 @@ document.getElementById("registerForm").onsubmit = async event => {
   try {
     const name = document.getElementById("registerName").value.trim();
     const email = document.getElementById("registerEmail").value.trim();
+    const password = 
+document.getElementById("registerForm").onsubmit = async event => {
+  event.preventDefault();
+
+  const button = event.submitter;
+  button.disabled = true;
+
+  message("registerMessage", "Creating tenant account...", "success");
+
+  try {
+    const name = document.getElementById("registerName").value.trim();
+    const email = document.getElementById("registerEmail").value.trim();
     const password = document.getElementById("registerPassword").value;
 
-    const result = await createUserWithEmailAndPassword(auth, email, password);
+    const result = await createUserWithEmailAndPassword(
+      auth,
+      email,
+      password
+    );
 
     await setDoc(doc(db, "users", result.user.uid), {
-      name,
+      name: name,
       email: result.user.email,
       role: "tenant",
       createdAt: serverTimestamp()
     });
+
+    const profileCheck = await getDoc(
+      doc(db, "users", result.user.uid)
+    );
+
+    if (!profileCheck.exists()) {
+      throw new Error("Tenant profile was not saved.");
+    }
+
+    await signOut(auth);
+
+    message(
+      "registerMessage",
+      "Tenant account and profile created successfully!",
+      "success"
+    );
+
+    document.getElementById("registerForm").reset();
+
+  } catch (error) {
+    console.error("Tenant registration error:", error);
+
+    message(
+      "registerMessage",
+      "Registration problem: " + error.code + " - " + error.message,
+      "error"
+    );
+
+  } finally {
+    button.disabled = false;
+  }
+};
+  
 
     await signOut(auth);
 
