@@ -2,289 +2,334 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Building Manager</title>
-
-  <style>
-    * {
-      box-sizing: border-box;
-    }
-
-    body {
-      margin: 0;
-      font-family: Arial, sans-serif;
-      background: #f4f6fa;
-      color: #172033;
-    }
-
-    header {
-      background: #101d35;
-      color: white;
-      padding: 25px 20px;
-      text-align: center;
-    }
-
-    header h1 {
-      margin: 0;
-      font-size: 28px;
-    }
-
-    nav {
-      background: #182b4b;
-      padding: 15px;
-      text-align: center;
-    }
-
-    nav a {
-      color: white;
-      text-decoration: none;
-      margin: 0 10px;
-      font-size: 14px;
-    }
-
-    .hero {
-      text-align: center;
-      padding: 65px 20px;
-    }
-
-    .hero h2 {
-      font-size: 30px;
-      color: #101d35;
-    }
-
-    .hero p {
-      color: #667085;
-      line-height: 1.7;
-    }
-
-    .login-buttons {
-      margin-top: 25px;
-    }
-
-    button {
-      background: #d6a53b;
-      color: #101d35;
-      border: none;
-      padding: 14px 25px;
-      margin: 8px;
-      border-radius: 6px;
-      font-size: 15px;
-      font-weight: bold;
-      cursor: pointer;
-    }
-
-    .features {
-      padding: 25px 20px;
-      text-align: center;
-    }
-
-    .feature-box {
-      background: white;
-      padding: 22px;
-      margin: 15px auto;
-      max-width: 400px;
-      border-radius: 10px;
-      box-shadow: 0 3px 12px #00000010;
-    }
-
-    footer {
-      background: #101d35;
-      color: white;
-      text-align: center;
-      padding: 20px;
-      margin-top: 35px;
-    }
-  </style>
-</head>
-
-<body>
-
-  <header>
-    <h1>BUILDING MANAGER</h1>
-    <p>Smart Property Management System</p>
-  </header>
-
-  <nav>
-    <a href="#home">Home</a>
-    <a href="#features">Features</a>
-    <a href="#login">Login</a>
-  </nav>
-
-  <section class="hero" id="home">
-    <h2>Manage Your Properties Easily</h2>
-
-    <p>
-      Manage buildings, tenants, rent payments,
-      water bills and electricity bills
-      all in one place.
-    </p>
-
-    <div class="login-buttons" id="login">
-      <button onclick="alert('Landlord login coming soon!')">
-        LANDLORD LOGIN
-      </button>
-
-      <button onclick="alert('Tenant login coming soon!')">
-        TENANT LOGIN
-      </button>
-    </div>
-  </section>
-
-  <section class="features" id="features">
-    <h2>Our Features</h2>
-
-    <div class="feature-box">
-      <h3>🏢 Building Management</h3>
-      <p>Manage multiple buildings and apartments.</p>
-    </div>
-
-    <div class="feature-box">
-      <h3>💰 Rent Management</h3>
-      <p>Track rent payments and outstanding balances.</p>
-    </div>
-
-    <div class="feature-box">
-      <h3>💧 Water Bills</h3>
-      <p>Calculate and manage monthly water bills.</p>
-    </div>
-
-    <div class="feature-box">
-      <h3>⚡ Electricity Bills</h3>
-      <p>Track electricity usage and payments.</p>
-    </div>
-  </section>
-
-  <footer>
-    <p>© 2026 Building Manager. All Rights Reserved.</p>
-  </footer>
-<script type="module">
-  // Import the functions you need from the SDKs you need
-  import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
-  import { getAnalytics } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-analytics.js";
-  // TODO: Add SDKs for Firebase products that you want to use
-  // https://firebase.google.com/docs/web/setup#available-libraries
-
-  // Your web app's Firebase configuration
-  // For Firebase JS SDK v7.20.0 and later, measurementId is optional
-  const firebaseConfig = {
-    apiKey: "AIzaSyAzxrZU9Sv3lg2IIqduAS0ibkBtPBthZoA",
-    authDomain: "virginland-d94d7.firebaseapp.com",
-    projectId: "virginland-d94d7",
-    storageBucket: "virginland-d94d7.firebasestorage.app",
-    messagingSenderId: "968181900591",
-    appId: "1:968181900591:web:323c64ca5267bbf244adda",
-    measurementId: "G-ZCF88WNR3Z"
-  };
-
-  // Initialize Firebase
-  const app = initializeApp(firebaseConfig);
-  const analytics = getAnalytics(app);
-</script>
-
-<!DOCTYPE html>
-<html lang="en">
-<head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Building Manager</title>
 
 <style>
-*{box-sizing:border-box}
-body{margin:0;font-family:Arial,sans-serif;background:#f3f5f9;color:#172033}
-header{background:#101d35;color:white;padding:25px;text-align:center}
-header h1{margin:0;color:#e6b64d}
-nav{background:#182b4b;padding:15px;text-align:center}
-nav a{color:white;text-decoration:none;margin:12px}
-main{max-width:440px;margin:45px auto;padding:25px}
-.card{background:white;padding:25px;border-radius:12px;box-shadow:0 4px 18px #0001}
-h2{text-align:center}
-input,select{width:100%;padding:13px;margin:10px 0;border:1px solid #ddd;border-radius:6px}
-button{width:100%;padding:14px;margin-top:12px;border:0;border-radius:6px;background:#d6a53b;font-weight:bold;font-size:15px}
-button.secondary{background:#182b4b;color:white}
-.hidden{display:none}
-.message{text-align:center;font-size:14px;margin-top:12px}
-footer{text-align:center;padding:25px;color:#667085}
+:root {
+  --black:#0b0b0b;
+  --panel:#171717;
+  --gold:#d6ad55;
+  --lightgold:#f1d58e;
+  --white:#f7f7f7;
+  --muted:#aaa;
+  --border:#594723;
+}
+* { box-sizing:border-box; }
+body {
+  margin:0;
+  background:var(--black);
+  color:var(--white);
+  font-family:Arial,sans-serif;
+}
+header {
+  background:#101010;
+  border-bottom:1px solid var(--border);
+  padding:20px 14px;
+  text-align:center;
+}
+.brand {
+  color:var(--gold);
+  font-size:25px;
+  font-weight:800;
+  letter-spacing:2px;
+}
+.tagline {
+  color:var(--muted);
+  font-size:12px;
+  margin-top:7px;
+}
+nav {
+  display:flex;
+  justify-content:center;
+  gap:8px;
+  flex-wrap:wrap;
+  margin-top:18px;
+}
+button {
+  background:var(--gold);
+  color:#111;
+  border:0;
+  border-radius:6px;
+  padding:12px 16px;
+  font-weight:bold;
+  cursor:pointer;
+}
+button.secondary {
+  background:transparent;
+  color:var(--gold);
+  border:1px solid var(--gold);
+}
+button:disabled {
+  opacity:.55;
+  cursor:not-allowed;
+}
+main {
+  max-width:950px;
+  margin:35px auto;
+  padding:15px;
+}
+.page { display:none; }
+.page.active { display:block; }
+.hero {
+  text-align:center;
+  padding:45px 15px;
+}
+h1,h2,h3 { color:var(--gold); }
+.hero h1 {
+  font-size:36px;
+  line-height:1.2;
+}
+.hero p {
+  color:var(--muted);
+  line-height:1.7;
+}
+.cards {
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(210px,1fr));
+  gap:15px;
+  margin-top:30px;
+}
+.card,.panel {
+  background:var(--panel);
+  border:1px solid var(--border);
+  border-radius:12px;
+  padding:22px;
+}
+.card {
+  text-align:center;
+}
+.card .symbol {
+  font-size:32px;
+  color:var(--gold);
+}
+.card p {
+  color:var(--muted);
+  line-height:1.5;
+  font-size:14px;
+}
+.panel {
+  max-width:480px;
+  margin:auto;
+}
+label {
+  display:block;
+  margin-top:15px;
+  margin-bottom:7px;
+  color:var(--lightgold);
+}
+input,select {
+  width:100%;
+  padding:14px;
+  border-radius:6px;
+  border:1px solid #555;
+  background:#101010;
+  color:white;
+  font-size:16px;
+}
+.full {
+  width:100%;
+  margin-top:20px;
+}
+.message {
+  margin-top:15px;
+  padding:12px;
+  border-radius:6px;
+  overflow-wrap:anywhere;
+  display:none;
+}
+.error {
+  display:block;
+  background:#491b1b;
+  color:#ffd5d5;
+}
+.success {
+  display:block;
+  background:#173d25;
+  color:#c8f5d5;
+}
+footer {
+  text-align:center;
+  padding:25px;
+  border-top:1px solid var(--border);
+  color:var(--muted);
+  font-size:13px;
+}
+.small {
+  color:var(--muted);
+  font-size:13px;
+  text-align:center;
+  margin-top:17px;
+}
+.link {
+  color:var(--gold);
+  cursor:pointer;
+  text-decoration:underline;
+}
+.dashboard-stat {
+  background:#101010;
+  border:1px solid var(--border);
+  border-radius:8px;
+  padding:15px;
+  margin:12px 0;
+}
 </style>
 </head>
 
 <body>
 
 <header>
-<h1>BUILDING MANAGER</h1>
-<p>Smart Property Management System</p>
+  <div class="brand">BUILDING MANAGER</div>
+  <div class="tagline">PREMIUM PROPERTY MANAGEMENT</div>
+  <nav>
+    <button class="secondary" id="homeNav">HOME</button>
+    <button class="secondary" id="adminNav">ADMIN</button>
+    <button class="secondary" id="landlordNav">LANDLORD</button>
+    <button class="secondary" id="tenantNav">TENANT</button>
+  </nav>
 </header>
-
-<nav>
-<a href="#" onclick="showPage('home')">Home</a>
-<a href="#" onclick="showPage('login')">Login</a>
-<a href="#" onclick="showPage('register')">Register</a>
-</nav>
 
 <main>
 
-<section id="home" class="card">
-<h2>Manage Your Properties</h2>
-<p>Manage buildings, tenants, rent, water bills and electricity bills in one place.</p>
-<button onclick="showPage('login')">LOGIN</button>
-<button class="secondary" onclick="showPage('register')">CREATE ACCOUNT</button>
+<section id="homePage" class="page active">
+  <div class="hero">
+    <h1>Manage Properties With Confidence</h1>
+    <p>
+      A smarter way to manage buildings, apartments,
+      tenants, rent and utility records.
+    </p>
+    <button id="startLandlord">LANDLORD LOGIN</button>
+    <button class="secondary" id="startTenant">TENANT LOGIN</button>
+  </div>
+
+  <div class="cards">
+    <div class="card">
+      <div class="symbol">⌂</div>
+      <h3>Property Management</h3>
+      <p>Organize buildings and apartments.</p>
+    </div>
+    <div class="card">
+      <div class="symbol">♙</div>
+      <h3>Tenant Management</h3>
+      <p>Manage tenant accounts and assignments.</p>
+    </div>
+    <div class="card">
+      <div class="symbol">₦</div>
+      <h3>Rent Tracking</h3>
+      <p>Track rent records and outstanding balances.</p>
+    </div>
+    <div class="card">
+      <div class="symbol">⚡</div>
+      <h3>Utility Management</h3>
+      <p>Organize water and electricity bills.</p>
+    </div>
+  </div>
 </section>
 
-<section id="login" class="card hidden">
-<h2>Account Login</h2>
-
-<select id="loginRole">
-<option value="tenant">Tenant</option>
-<option value="landlord">Landlord</option>
-</select>
-
-<input id="loginEmail" type="email" placeholder="Email address">
-<input id="loginPassword" type="password" placeholder="Password">
-
-<button onclick="loginUser()">LOGIN</button>
-<p class="message" id="loginMessage"></p>
+<section id="adminPage" class="page">
+  <div class="panel">
+    <h2>Administrator Login</h2>
+    <p>Restricted access for authorized administrators.</p>
+    <form id="adminForm">
+      <label>Email</label>
+      <input id="adminEmail" type="email" required>
+      <label>Password</label>
+      <input id="adminPassword" type="password" required>
+      <button class="full" type="submit">ADMIN LOGIN</button>
+    </form>
+    <div id="adminMessage" class="message"></div>
+  </div>
 </section>
 
-<section id="register" class="card hidden">
-<h2>Create Account</h2>
-
-<select id="registerRole">
-<option value="tenant">Tenant</option>
-<option value="landlord">Landlord</option>
-</select>
-
-<input id="registerName" placeholder="Full name">
-<input id="registerEmail" type="email" placeholder="Email address">
-<input id="registerPassword" type="password" placeholder="Create password">
-
-<button onclick="registerUser()">REGISTER</button>
-<p class="message" id="registerMessage"></p>
+<section id="landlordPage" class="page">
+  <div class="panel">
+    <h2>Landlord Login</h2>
+    <form id="landlordForm">
+      <label>Email Address</label>
+      <input id="landlordEmail" type="email" required>
+      <label>Password</label>
+      <input id="landlordPassword" type="password" required>
+      <button class="full" type="submit">LANDLORD LOGIN</button>
+    </form>
+    <div id="landlordMessage" class="message"></div>
+  </div>
 </section>
 
-<section id="dashboard" class="card hidden">
-<h2 id="welcome"></h2>
-<p id="accountRole"></p>
-<div id="dashboardContent"></div>
-<button class="secondary" onclick="logoutUser()">LOG OUT</button>
+<section id="tenantPage" class="page">
+  <div class="panel">
+    <h2>Tenant Login</h2>
+    <form id="tenantForm">
+      <label>Email Address</label>
+      <input id="tenantEmail" type="email" required>
+      <label>Password</label>
+      <input id="tenantPassword" type="password" required>
+      <button class="full" type="submit">TENANT LOGIN</button>
+    </form>
+    <div id="tenantMessage" class="message"></div>
+    <p class="small">
+      New tenant?
+      <span class="link" id="openRegister">Create an account</span>
+    </p>
+  </div>
+</section>
+
+<section id="registerPage" class="page">
+  <div class="panel">
+    <h2>Tenant Registration</h2>
+    <p>Register your tenant account.</p>
+    <form id="registerForm">
+      <label>Full Name</label>
+      <input id="registerName" type="text" required>
+      <label>Email Address</label>
+      <input id="registerEmail" type="email" required>
+      <label>Password</label>
+      <input id="registerPassword" type="password"
+        minlength="6" required>
+      <button class="full" type="submit">CREATE TENANT ACCOUNT</button>
+    </form>
+    <div id="registerMessage" class="message"></div>
+  </div>
+</section>
+
+<section id="dashboardPage" class="page">
+  <div class="panel">
+    <h2 id="dashboardTitle">Dashboard</h2>
+    <p id="dashboardWelcome"></p>
+    <div class="dashboard-stat" id="dashboardEmail"></div>
+    <div class="dashboard-stat" id="dashboardRole"></div>
+    <p>
+      Your account is connected. Property management
+      modules will be added after the secure backend setup.
+    </p>
+    <button id="logoutButton" class="full">LOG OUT</button>
+  </div>
 </section>
 
 </main>
 
 <footer>
-Building Manager © 2026
+  © 2026 Building Manager | Premium Property Management
 </footer>
 
 <script type="module">
-import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.0/firebase-app.js";
-import {
- getAuth, createUserWithEmailAndPassword,
- signInWithEmailAndPassword, signOut
-} from "https://www.gstatic.com/firebasejs/11.0.0/firebase-auth.js";
-import {
- getFirestore, doc, setDoc, getDoc, serverTimestamp
-} from "https://www.gstatic.com/firebasejs/11.0.0/firebase-firestore.js";
+import { initializeApp }
+from "https://www.gstatic.com/firebasejs/11.0.0/firebase-app.js";
 
-/* PASTE YOUR EXISTING FIREBASE CONFIGURATION HERE */
+import {
+  getAuth,
+  signInWithEmailAndPassword,
+  createUserWithEmailAndPassword,
+  signOut
+} from "https://www.gstatic.com/firebasejs/11.0.0/firebase-auth.js";
+
+import {
+  getFirestore,
+  doc,
+  setDoc,
+  getDoc,
+  serverTimestamp
+} from "https://www.gstatic.com/firebasejs/11.0.0/firebase-firestore.js";
 
 const firebaseConfig = {
   apiKey: "AIzaSyAzxrZU9Sv3lg2IIqduAS0ibkBtPBthZoA",
@@ -295,124 +340,171 @@ const firebaseConfig = {
   appId: "1:968181900591:web:323c64ca5267bbf244adda",
   measurementId: "G-ZCF88WNR3Z"
 };
-  
 
 const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
 const db = getFirestore(app);
 
-window.showPage = function(page){
- ["home","login","register","dashboard"].forEach(id=>{
-  document.getElementById(id).classList.add("hidden");
- });
- document.getElementById(page).classList.remove("hidden");
-};
+const pageIds = [
+  "homePage", "adminPage", "landlordPage",
+  "tenantPage", "registerPage", "dashboardPage"
+];
 
+function showPage(id) {
+  pageIds.forEach(page => {
+    document.getElementById(page).classList.remove("active");
+  });
+  document.getElementById(id).classList.add("active");
+}
 
-window.registerUser = async function() {
-  const name = document.getElementById("registerName").value.trim();
-  const email = document.getElementById("registerEmail").value.trim();
-  const password = document.getElementById("registerPassword").value;
-  const role = document.getElementById("registerRole").value;
+function message(id, text, type = "error") {
+  const box = document.getElementById(id);
+  box.className = "message " + type;
+  box.textContent = text;
+}
 
+function errorText(error) {
+  const known = {
+    "auth/email-already-in-use": "This email is already registered. Please log in.",
+    "auth/invalid-email": "Enter a valid email address.",
+    "auth/weak-password": "Password must contain at least 6 characters.",
+    "auth/invalid-credential": "Email or password is incorrect.",
+    "auth/network-request-failed": "Check your internet connection.",
+    "permission-denied": "Firestore denied access. Check database rules."
+  };
+  return known[error.code] || error.message || "Something went wrong.";
+}
+
+document.getElementById("homeNav").onclick = () => showPage("homePage");
+document.getElementById("adminNav").onclick = () => showPage("adminPage");
+document.getElementById("landlordNav").onclick = () => showPage("landlordPage");
+document.getElementById("tenantNav").onclick = () => showPage("tenantPage");
+document.getElementById("startLandlord").onclick = () => showPage("landlordPage");
+document.getElementById("startTenant").onclick = () => showPage("tenantPage");
+document.getElementById("openRegister").onclick = () => showPage("registerPage");
+
+async function login(email, password, expectedRole, messageId) {
   try {
-    if (role !== "tenant") {
-      alert("Landlord accounts must be created by an authorized administrator.");
-      return;
+    const result = await signInWithEmailAndPassword(auth, email, password);
+    const user = result.user;
+    const snap = await getDoc(doc(db, "users", user.uid));
+
+    if (!snap.exists()) {
+      await signOut(auth);
+      throw new Error("Your user profile was not found. Contact the administrator.");
     }
 
-    const userCredential = await createUserWithEmailAndPassword(
-      auth, email, password
-    );
+    const profile = snap.data();
 
-    const user = userCredential.user;
+    if (profile.role !== expectedRole) {
+      await signOut(auth);
+      throw new Error("This account is not authorized for this portal.");
+    }
 
-    await setDoc(doc(db, "users", user.uid), {
-      name: name,
-      email: user.email,
+    document.getElementById("dashboardTitle").textContent =
+      expectedRole.toUpperCase() + " DASHBOARD";
+    document.getElementById("dashboardWelcome").textContent =
+      "Welcome, " + (profile.name || "User");
+    document.getElementById("dashboardEmail").textContent =
+      "Email: " + user.email;
+    document.getElementById("dashboardRole").textContent =
+      "Account type: " + expectedRole;
+
+    showPage("dashboardPage");
+  } catch (error) {
+    message(messageId, errorText(error));
+  }
+}
+
+document.getElementById("tenantForm").onsubmit = async event => {
+  event.preventDefault();
+  const button = event.submitter;
+  button.disabled = true;
+  message("tenantMessage", "Checking account...", "success");
+  await login(
+    document.getElementById("tenantEmail").value.trim(),
+    document.getElementById("tenantPassword").value,
+    "tenant",
+    "tenantMessage"
+  );
+  button.disabled = false;
+};
+
+document.getElementById("landlordForm").onsubmit = async event => {
+  event.preventDefault();
+  const button = event.submitter;
+  button.disabled = true;
+  message("landlordMessage", "Checking account...", "success");
+  await login(
+    document.getElementById("landlordEmail").value.trim(),
+    document.getElementById("landlordPassword").value,
+    "landlord",
+    "landlordMessage"
+  );
+  button.disabled = false;
+};
+
+document.getElementById("adminForm").onsubmit = async event => {
+  event.preventDefault();
+  const button = event.submitter;
+  button.disabled = true;
+  message("adminMessage", "Checking administrator access...", "success");
+  await login(
+    document.getElementById("adminEmail").value.trim(),
+    document.getElementById("adminPassword").value,
+    "admin",
+    "adminMessage"
+  );
+  button.disabled = false;
+};
+
+document.getElementById("registerForm").onsubmit = async event => {
+  event.preventDefault();
+  const button = event.submitter;
+  button.disabled = true;
+  message("registerMessage", "Creating tenant account...", "success");
+
+  try {
+    const name = document.getElementById("registerName").value.trim();
+    const email = document.getElementById("registerEmail").value.trim();
+    const password = document.getElementById("registerPassword").value;
+
+    const result = await createUserWithEmailAndPassword(auth, email, password);
+
+    await setDoc(doc(db, "users", result.user.uid), {
+      name,
+      email: result.user.email,
       role: "tenant",
       createdAt: serverTimestamp()
     });
 
-    alert("Tenant account created successfully!");
-    showPage("login");
+    await signOut(auth);
+
+    message(
+      "registerMessage",
+      "Tenant account created successfully. You can now log in.",
+      "success"
+    );
+    document.getElementById("registerForm").reset();
 
   } catch (error) {
-    console.error("Registration error:", error);
-    alert("Registration failed: " + error.message);
+    message("registerMessage", errorText(error));
+  } finally {
+    button.disabled = false;
   }
 };
-  
- const name = document.getElementById("registerName").value.trim();
- const email = document.getElementById("registerEmail").value.trim();
- const password = document.getElementById("registerPassword").value;
- const role = document.getElementById("registerRole").value;
- const message = document.getElementById("registerMessage");
 
- message.textContent = "Creating account...";
-
- try{
-  const result = await createUserWithEmailAndPassword(auth,email,password);
-  await setDoc(doc(db,"users",result.user.uid),{
-   name:name,
-   email:email,
-   role:role,
-   createdAt:serverTimestamp()
-  });
-  message.textContent = "Account created successfully. Please log in.";
-  await signOut(auth);
-  showPage("login");
- }catch(error){
-  message.textContent = error.message;
- }
-};
-
-window.loginUser = async function(){
- const email = document.getElementById("loginEmail").value.trim();
- const password = document.getElementById("loginPassword").value;
- const selectedRole = document.getElementById("loginRole").value;
- const message = document.getElementById("loginMessage");
-
- message.textContent = "Checking account...";
-
- try{
-  const result = await signInWithEmailAndPassword(auth,email,password);
-  const profile = await getDoc(doc(db,"users",result.user.uid));
-
-  if(!profile.exists()){
-   throw new Error("Account profile not found.");
+document.getElementById("logoutButton").onclick = async () => {
+  try {
+    await signOut(auth);
+    showPage("homePage");
+  } catch (error) {
+    alert(errorText(error));
   }
-
-  const data = profile.data();
-
-  if(data.role !== selectedRole){
-   await signOut(auth);
-   throw new Error("This account does not have that login role.");
-  }
-
-  document.getElementById("welcome").textContent="Welcome, "+data.name;
-  document.getElementById("accountRole").textContent="Account: "+data.role;
-
-  document.getElementById("dashboardContent").textContent =
-   data.role === "landlord"
-   ? "Landlord dashboard. Property and tenant management will appear here."
-   : "Tenant dashboard. Your rent and utility bills will appear here.";
-
-  showPage("dashboard");
-
- }catch(error){
-  message.textContent=error.message;
- }
 };
 
-window.logoutUser = async function(){
- await signOut(auth);
- showPage("home");
-};
+console.log("Building Manager Firebase app loaded.");
 </script>
-
-</body>
-</html>
 
 </body>
 </html>
