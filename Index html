@@ -326,7 +326,7 @@ footer {
 </footer>
 
 <script>
-let selectedRole = "";
+window.selectedRole = "";
 
 function showAccess() {
   document.getElementById("access").scrollIntoView({behavior:"smooth"});
