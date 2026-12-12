@@ -274,23 +274,224 @@ footer {
   </div>
 </section>
 
-<section id="registerPage" class="page">
-  <div class="panel">
-    <h2>Tenant Registration</h2>
-    <p>Register your tenant account.</p>
-    <form id="registerForm">
-      <label>Full Name</label>
-      <input id="registerName" type="text" required>
-      <label>Email Address</label>
-      <input id="registerEmail" type="email" required>
-      <label>Password</label>
-      <input id="registerPassword" type="password"
-        minlength="6" required>
-      <button class="full" type="submit">CREATE TENANT ACCOUNT</button>
-    </form>
-    <div id="registerMessage" class="message"></div>
+
+<style>
+#dashboardPage .bm-shell {
+  background: #101015;
+  color: #f7f4ed;
+  padding: 22px;
+  border: 1px solid #39301e;
+  border-radius: 20px;
+  max-width: 1100px;
+  margin: 15px auto;
+  font-family: Arial, sans-serif;
+}
+
+#dashboardPage .bm-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 25px;
+}
+
+#dashboardPage .bm-eyebrow {
+  color: #d6ae52;
+  font-size: 11px;
+  font-weight: bold;
+  letter-spacing: 2px;
+}
+
+#dashboardPage .bm-heading h2 {
+  color: #e2bd68;
+  font-size: 27px;
+  margin: 8px 0;
+}
+
+#dashboardPage .bm-subtitle {
+  color: #aaa6a0;
+  font-size: 14px;
+}
+
+#dashboardPage .bm-section-title {
+  color: #e2bd68;
+  margin: 28px 0 15px;
+  font-size: 17px;
+}
+
+#dashboardPage .bm-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 15px;
+}
+
+#dashboardPage .bm-card {
+  background: #1b1b22;
+  border: 1px solid #39332a;
+  border-radius: 15px;
+  padding: 19px;
+  min-width: 0;
+}
+
+#dashboardPage .bm-card .bm-icon {
+  font-size: 25px;
+}
+
+#dashboardPage .bm-card h3 {
+  color: #c9c4ba;
+  font-size: 14px;
+  margin: 13px 0 8px;
+}
+
+#dashboardPage .bm-card p {
+  color: #e5bf68;
+  font-size: 16px;
+  font-weight: bold;
+  overflow-wrap: anywhere;
+}
+
+#dashboardPage .bm-profile {
+  background: #1b1b22;
+  border: 1px solid #39332a;
+  padding: 18px;
+  border-radius: 15px;
+  margin-top: 14px;
+}
+
+#dashboardPage .bm-profile p {
+  color: #d4d0c8;
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+
+#dashboardPage .bm-history {
+  background: #1b1b22;
+  border: 1px solid #39332a;
+  border-radius: 15px;
+  padding: 20px;
+  color: #d4d0c8;
+  font-size: 14px;
+}
+
+#dashboardPage #logoutButton {
+  background: #d5ad53;
+  color: #151515;
+  border: none;
+  border-radius: 10px;
+  padding: 14px;
+  font-weight: bold;
+  margin-top: 25px;
+  cursor: pointer;
+}
+
+#dashboardPage #logoutButton:hover {
+  background: #f0ce7d;
+}
+
+@media (max-width: 650px) {
+  #dashboardPage .bm-shell {
+    padding: 15px;
+  }
+
+  #dashboardPage .bm-grid {
+    grid-template-columns: 1fr;
+  }
+
+  #dashboardPage .bm-heading h2 {
+    font-size: 23px;
+  }
+}
+</style>
+
+<section id="dashboardPage" class="page">
+  <div class="bm-shell">
+
+    <div class="bm-heading">
+      <div>
+        <div class="bm-eyebrow">BUILDING MANAGER</div>
+        <h2 id="dashboardTitle">Tenant Dashboard</h2>
+        <p class="bm-subtitle" id="dashboardWelcome">
+          Welcome to your personal property account.
+        </p>
+      </div>
+      <div>🏢</div>
+    </div>
+
+    <h3 class="bm-section-title">My Financial Overview</h3>
+
+    <div class="bm-grid">
+
+      <div class="bm-card">
+        <div class="bm-icon">🏠</div>
+        <h3>RENT BALANCE</h3>
+        <p id="tenantRentBalance">Awaiting billing data</p>
+      </div>
+
+      <div class="bm-card">
+        <div class="bm-icon">💧</div>
+        <h3>WATER BILL</h3>
+        <p id="tenantWaterBill">Awaiting billing data</p>
+      </div>
+
+      <div class="bm-card">
+        <div class="bm-icon">⚡</div>
+        <h3>ELECTRICITY BILL</h3>
+        <p id="tenantElectricityBill">Awaiting billing data</p>
+      </div>
+
+    </div>
+
+    <h3 class="bm-section-title">My Account</h3>
+
+    <div class="bm-profile">
+      <p><strong>📧 Email:</strong></p>
+      <div id="dashboardEmail"></div>
+
+      <p><strong>👤 Account Type:</strong></p>
+      <div id="dashboardRole"></div>
+    </div>
+
+    <h3 class="bm-section-title">Payment History</h3>
+
+    <div class="bm-history">
+      <div id="tenantPaymentHistory">
+        Your rent and utility payment records will appear here
+        once your landlord adds them.
+      </div>
+    </div>
+
+    <h3 class="bm-section-title">My Billing Services</h3>
+
+    <div class="bm-grid">
+
+      <div class="bm-card">
+        <div class="bm-icon">🏠</div>
+        <h3>Rent Records</h3>
+        <p>View your rent records and balances.</p>
+      </div>
+
+      <div class="bm-card">
+        <div class="bm-icon">💧</div>
+        <h3>Water Records</h3>
+        <p>View your water bills and payments.</p>
+      </div>
+
+      <div class="bm-card">
+        <div class="bm-icon">⚡</div>
+        <h3>Electricity Records</h3>
+        <p>View your electricity bills and payments.</p>
+      </div>
+
+    </div>
+
+    <button id="logoutButton" class="full">
+      LOG OUT
+    </button>
+
   </div>
 </section>
+
 
 
 <section id="dashboardPage" class="page">
