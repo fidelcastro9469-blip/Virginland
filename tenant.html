@@ -82,48 +82,66 @@ button{background:#d4af37;color:#111;border:0;padding:11px 18px;border-radius:6p
 </main>
 
 <script type="module">
-import {auth, db} from "./firebase.js";
-import {onAuthStateChanged, signOut} from "https://www.gstatic.com/firebasejs/11.0.0/firebase-auth.js";
-import {doc, getDoc} from "https://www.gstatic.com/firebasejs/11.0.0/firebase-firestore.js";
+import { auth, db } from "./firebase.js";
+
+import {
+  onAuthStateChanged,
+  signOut
+} from "https://www.gstatic.com/firebasejs/11.0.0/firebase-auth.js";
+
+import {
+  doc,
+  getDoc
+} from "https://www.gstatic.com/firebasejs/11.0.0/firebase-firestore.js";
+
+const status = document.getElementById("accountStatus");
 
 onAuthStateChanged(auth, async (user) => {
   if (!user) {
-    window.location.href = "index.html";
+    status.textContent =
+      "ERROR: No signed-in user session was found. Please log in again.";
     return;
   }
+
+  status.textContent = "Checking your account...";
 
   try {
     const profileRef = doc(db, "users", user.uid);
     const profileSnap = await getDoc(profileRef);
 
     if (!profileSnap.exists()) {
-      alert("Your account profile was not found.");
-      await signOut(auth);
-      window.location.href = "index.html";
+      status.textContent =
+        "ERROR: Your Firebase login exists, but your Firestore profile is missing.";
       return;
     }
 
     const profile = profileSnap.data();
+    const role = String(profile.role || "").toLowerCase();
 
-    if (profile.role !== "tenant") {
-      alert("You do not have permission to access this page.");
-      await signOut(auth);
-      window.location.href = "index.html";
+    if (role !== "tenant") {
+      status.textContent =
+        "ERROR: Your account role is '" + role +
+        "', not 'tenant'.";
+      return;
+    }
+
+    if (profile.status === "disabled") {
+      status.textContent = "ERROR: Your account is disabled.";
       return;
     }
 
     document.getElementById("tenantName").textContent =
       "Welcome, " + (profile.name || "Tenant");
 
-    document.getElementById("tenantEmail").textContent = user.email || "";
+    document.getElementById("tenantEmail").textContent =
+      user.email || "";
 
-    document.getElementById("accountStatus").textContent =
-      "Account status: " + (profile.status || "Active");
+    status.textContent =
+      "SUCCESS: Tenant account authenticated.";
 
   } catch (error) {
-    console.error(error);
-    document.getElementById("accountStatus").textContent =
-      "Could not load your account. Please try again later.";
+    status.textContent =
+      "FIREBASE ERROR: " + error.code + " — " + error.message;
   }
 });
 
@@ -132,6 +150,7 @@ document.getElementById("logoutButton").addEventListener("click", async () => {
   window.location.href = "index.html";
 });
 </script>
+
 
 </body>
 </html>
