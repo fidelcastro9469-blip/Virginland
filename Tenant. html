@@ -1,0 +1,137 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tenant Dashboard | Building Manager</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#101010;color:#eee;font-family:Arial,sans-serif}
+header{background:#181818;padding:20px;border-bottom:1px solid #c9a227}
+header h2{color:#d4af37;margin:0}
+main{max-width:1000px;margin:auto;padding:22px}
+.welcome{margin-bottom:25px}
+.welcome h1{color:#d4af37}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:15px}
+.card{background:#1c1c1c;border:1px solid #393020;border-radius:12px;padding:20px}
+.card h3{color:#d4af37;margin-top:0}
+.amount{font-size:25px;font-weight:bold}
+section{background:#1c1c1c;padding:20px;border-radius:12px;margin-top:20px}
+section h2{color:#d4af37}
+table{width:100%;border-collapse:collapse}
+th,td{text-align:left;padding:12px;border-bottom:1px solid #393939}
+th{color:#d4af37}
+.empty{color:#aaa}
+button{background:#d4af37;color:#111;border:0;padding:11px 18px;border-radius:6px;font-weight:bold}
+@media(max-width:600px){main{padding:14px}table{font-size:13px}}
+</style>
+</head>
+<body>
+
+<header>
+<h2>BUILDING MANAGER</h2>
+</header>
+
+<main>
+<div class="welcome">
+<h1>Tenant Dashboard</h1>
+<p id="tenantName">Loading your account...</p>
+<p id="tenantEmail"></p>
+</div>
+
+<div class="cards">
+<div class="card">
+<h3>Rent Balance</h3>
+<div class="amount" id="rentBalance">KES 0</div>
+</div>
+<div class="card">
+<h3>Water Balance</h3>
+<div class="amount" id="waterBalance">KES 0</div>
+</div>
+<div class="card">
+<h3>Electricity Balance</h3>
+<div class="amount" id="electricityBalance">KES 0</div>
+</div>
+<div class="card">
+<h3>Total Balance</h3>
+<div class="amount" id="totalBalance">KES 0</div>
+</div>
+</div>
+
+<section>
+<h2>Payment History</h2>
+<div class="empty">Your payment records will appear here.</div>
+</section>
+
+<section>
+<h2>Water Bills</h2>
+<div class="empty">Your water bills will appear here.</div>
+</section>
+
+<section>
+<h2>Electricity Bills</h2>
+<div class="empty">Your electricity bills will appear here.</div>
+</section>
+
+<section>
+<h2>Account Information</h2>
+<p id="accountStatus">Checking account status...</p>
+<button id="logoutButton">Log Out</button>
+</section>
+</main>
+
+<script type="module">
+import {auth, db} from "./firebase.js";
+import {onAuthStateChanged, signOut} from "https://www.gstatic.com/firebasejs/11.0.0/firebase-auth.js";
+import {doc, getDoc} from "https://www.gstatic.com/firebasejs/11.0.0/firebase-firestore.js";
+
+onAuthStateChanged(auth, async (user) => {
+  if (!user) {
+    window.location.href = "index.html";
+    return;
+  }
+
+  try {
+    const profileRef = doc(db, "users", user.uid);
+    const profileSnap = await getDoc(profileRef);
+
+    if (!profileSnap.exists()) {
+      alert("Your account profile was not found.");
+      await signOut(auth);
+      window.location.href = "index.html";
+      return;
+    }
+
+    const profile = profileSnap.data();
+
+    if (profile.role !== "tenant") {
+      alert("You do not have permission to access this page.");
+      await signOut(auth);
+      window.location.href = "index.html";
+      return;
+    }
+
+    document.getElementById("tenantName").textContent =
+      "Welcome, " + (profile.name || "Tenant");
+
+    document.getElementById("tenantEmail").textContent = user.email || "";
+
+    document.getElementById("accountStatus").textContent =
+      "Account status: " + (profile.status || "Active");
+
+  } catch (error) {
+    console.error(error);
+    document.getElementById("accountStatus").textContent =
+      "Could not load your account. Please try again later.";
+  }
+});
+
+document.getElementById("logoutButton").addEventListener("click", async () => {
+  await signOut(auth);
+  window.location.href = "index.html";
+});
+</script>
+
+</body>
+</html>
