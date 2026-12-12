@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Virginland | Administrator</title>
+
+<style>
+:root {
+  --gold:#d6ad55;
+  --black:#090909;
+  --panel:#171717;
+  --muted:#999;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{
+  background:var(--black);
+  color:#fff;
+  font-family:Arial,sans-serif;
+}
+.layout{display:flex;min-height:100vh}
+.sidebar{
+  width:245px;
+  background:#111;
+  border-right:1px solid #292929;
+  padding:25px 18px;
+}
+.logo{
+  color:var(--gold);
+  font-size:21px;
+  font-weight:bold;
+  margin-bottom:35px;
+}
+.sidebar p{
+  color:#777;
+  font-size:11px;
+  margin:22px 10px 12px;
+  letter-spacing:1px;
+}
+.sidebar a{
+  display:block;
+  color:#ccc;
+  text-decoration:none;
+  padding:13px;
+  border-radius:7px;
+  margin:5px 0;
+  cursor:pointer;
+}
+.sidebar a:hover,.sidebar a.active{
+  background:#302719;
+  color:var(--gold);
+}
+.main{flex:1;padding:30px;min-width:0}
+.topbar{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:15px;
+  margin-bottom:30px;
+  flex-wrap:wrap;
+}
+.topbar h1{font-size:25px}
+.topbar p{color:var(--muted);margin-top:7px}
+button{
+  background:var(--gold);
+  border:0;
+  border-radius:7px;
+  padding:12px 17px;
+  font-weight:bold;
+  cursor:pointer;
+}
+.stats{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(180px,1fr));
+  gap:17px;
+  margin-bottom:30px;
+}
+.card{
+  background:var(--panel);
+  border:1px solid #292929;
+  padding:23px;
+  border-radius:12px;
+}
+.card p{color:var(--muted);font-size:13px}
+.card h2{
+  color:var(--gold);
+  font-size:27px;
+  margin-top:15px;
+}
+.content{
+  background:var(--panel);
+  border:1px solid #292929;
+  padding:25px;
+  border-radius:12px;
+  margin-bottom:20px;
+}
+.content h2{
+  color:var(--gold);
+  font-size:19px;
+  margin-bottom:15px;
+}
+.content p{color:#aaa;line-height:1.7}
+.section{display:none}
+.section.active{display:block}
+.status{color:var(--gold);margin-top:12px}
+@media(max-width:700px){
+  .layout{display:block}
+  .sidebar{width:100%;padding:17px}
+  .sidebar p{margin-top:15px}
+  .sidebar nav{display:flex;overflow-x:auto;gap:5px}
+  .sidebar a{white-space:nowrap;font-size:13px}
+  .main{padding:20px 14px}
+}
+</style>
+</head>
+
+<body>
+
+<div class="layout">
+
+<aside class="sidebar">
+  <div class="logo">VIRGINLAND</div>
+  <p>ADMINISTRATION</p>
+  <nav>
+    <a class="active" onclick="openSection('overview',this)">📊 Overview</a>
+    <a onclick="openSection('landlords',this)">🏢 Landlords</a>
+    <a onclick="openSection('buildings',this)">🏬 Buildings</a>
+    <a onclick="openSection('tenants',this)">👥 Tenants</a>
+    <a onclick="openSection('payments',this)">💰 Payments</a>
+    <a onclick="openSection('settings',this)">⚙️ Settings</a>
+  </nav>
+  <p>ACCOUNT</p>
+  <a onclick="logout()">🚪 Logout</a>
+</aside>
+
+<main class="main">
+
+<div class="topbar">
+  <div>
+    <h1>Administrator Dashboard</h1>
+    <p>Welcome to Virginland Management System</p>
+  </div>
+  <button onclick="location.reload()">Refresh</button>
+</div>
+
+<div id="overview" class="section active">
+  <div class="stats">
+    <div class="card">
+      <p>Total Landlords</p>
+      <h2 id="landlordCount">—</h2>
+    </div>
+    <div class="card">
+      <p>Total Buildings</p>
+      <h2 id="buildingCount">—</h2>
+    </div>
+    <div class="card">
+      <p>Total Tenants</p>
+      <h2 id="tenantCount">—</h2>
+    </div>
+    <div class="card">
+      <p>Rent Payments</p>
+      <h2 id="paymentCount">—</h2>
+    </div>
+  </div>
+
+  <div class="content">
+    <h2>System Overview</h2>
+    <p>Welcome to the Virginland administrator control center.</p>
+    <p id="systemStatus" class="status">Connecting to Firebase...</p>
+  </div>
+
+  <div class="content">
+    <h2>Platform Management</h2>
+    <p>Use the navigation menu to access landlord, building, tenant and payment management.</p>
+  </div>
+</div>
+
+<div id="landlords" class="section">
+  <div class="content">
+    <h2>Landlord Management</h2>
+    <p>View and manage landlord accounts. Account creation and approval will be added after security configuration.</p>
+  </div>
+</div>
+
+<div id="buildings" class="section">
+  <div class="content">
+    <h2>Building Management</h2>
+    <p>Manage properties and rental buildings.</p>
+  </div>
+</div>
+
+<div id="tenants" class="section">
+  <div class="content">
+    <h2>Tenant Management</h2>
+    <p>View and manage tenant accounts.</p>
+  </div>
+</div>
+
+<div id="payments" class="section">
+  <div class="content">
+    <h2>Payment Monitoring</h2>
+    <p>Monitor rent payments, water bills and electricity bills.</p>
+  </div>
+</div>
+
+<div id="settings" class="section">
+  <div class="content">
+    <h2>System Settings</h2>
+    <p>Account security and platform configuration.</p>
+  </div>
+</div>
+
+</main>
+</div>
+
+<script>
+function openSection(id,link){
+  document.querySelectorAll('.section').forEach(s=>{
+    s.classList.remove('active');
+  });
+
+  document.getElementById(id).classList.add('active');
+
+  document.querySelectorAll('.sidebar nav a').forEach(a=>{
+    a.classList.remove('active');
+  });
+
+  link.classList.add('active');
+}
+</script>
+
+<script type="module">
+import {auth,db} from "./firebase.js";
+
+import {
+  onAuthStateChanged,
+  signOut
+} from "https://www.gstatic.com/firebasejs/11.0.0/firebase-auth.js";
+
+import {
+  doc,getDoc,collection,getDocs
+} from "https://www.gstatic.com/firebasejs/11.0.0/firebase-firestore.js";
+
+const status=document.getElementById("systemStatus");
+
+onAuthStateChanged(auth,async(user)=>{
+  if(!user){
+    location.replace("index.html");
+    return;
+  }
+
+  try{
+    const profile=await getDoc(doc(db,"users",user.uid));
+
+    if(!profile.exists() ||
+       !["admin","administrator"].includes(
+         String(profile.data().role||"").toLowerCase()
+       )){
+      await signOut(auth);
+      location.replace("index.html");
+      return;
+    }
+
+    status.textContent="Administrator authenticated.";
+
+    const users=await getDocs(collection(db,"users"));
+
+    let landlords=0;
+    let tenants=0;
+
+    users.forEach(item=>{
+      const role=String(item.data().role||"").toLowerCase();
+      if(role==="landlord") landlords++;
+      if(role==="tenant") tenants++;
+    });
+
+    document.getElementById("landlordCount").textContent=landlords;
+    document.getElementById("tenantCount").textContent=tenants;
+
+    const buildings=await getDocs(collection(db,"buildings"));
+    document.getElementById("buildingCount").textContent=buildings.size;
+
+    const payments=await getDocs(collection(db,"rentPayments"));
+    document.getElementById("paymentCount").textContent=payments.size;
+
+  }catch(error){
+    status.textContent="Database access needs configuration: "+error.message;
+  }
+});
+
+window.logout=async()=>{
+  await signOut(auth);
+  location.replace("index.html");
+};
+</script>
+
+</body>
+</html>
