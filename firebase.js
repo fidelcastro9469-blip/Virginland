@@ -1,5 +1,4 @@
 
-
 import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.0/firebase-app.js";
 
 import { getAuth } from "https://www.gstatic.com/firebasejs/11.0.0/firebase-auth.js";
@@ -22,4 +21,5 @@ export const auth = getAuth(app);
 export const db = getFirestore(app);
 
 export default app;
+
 
