@@ -60,18 +60,25 @@ loginForm.addEventListener("submit", async (event) => {
       throw new Error("Your account is awaiting approval or is disabled.");
     }
 
-    if (!["admin", "landlord", "tenant"].includes(selectedRole)) {
-      await signOut(auth);
-      throw new Error("Invalid account type.");
-    }
+  
+if (!allowedRoles[window.selectedRole]?.includes(role)) {
+  await signOut(auth);
+  throw new Error("You are not authorized for this login panel.");
+}
 
-    if (selectedRole === "admin") {
-      window.location.href = "admin.html";
-    } else if (selectedRole === "landlord") {
-      window.location.href = "landlord.html";
-    } else {
-      window.location.href = "tenant.html";
-    }
+if (profile.status === "pending" || profile.status === "disabled") {
+  await signOut(auth);
+  throw new Error("Your account is awaiting approval or is disabled.");
+}
+
+if (window.selectedRole === "admin") {
+  window.location.href = "admin.html";
+} else if (window.selectedRole === "landlord") {
+  window.location.href = "landlord.html";
+} else {
+  window.location.href = "tenant.html";
+}
+
 
   } catch (error) {
     message.textContent = error.message;
