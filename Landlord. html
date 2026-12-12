@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Virginland | Landlord Dashboard</title>
+<style>
+:root{--gold:#d6ad55;--black:#090909;--panel:#171717}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--black);color:white;font-family:Arial,sans-serif}
+.layout{display:flex;min-height:100vh}
+.sidebar{width:245px;background:#111;padding:25px 18px;border-right:1px solid #292929}
+.logo{font-size:21px;font-weight:bold;color:var(--gold);margin-bottom:35px}
+.sidebar p{color:#777;font-size:11px;margin:22px 10px 12px}
+.sidebar a{display:block;padding:13px;color:#ccc;text-decoration:none;border-radius:7px;margin:5px 0;cursor:pointer}
+.sidebar a:hover,.sidebar a.active{background:#302719;color:var(--gold)}
+.main{flex:1;padding:30px;min-width:0}
+.topbar{display:flex;justify-content:space-between;align-items:center;gap:15px;flex-wrap:wrap;margin-bottom:30px}
+.topbar p{color:#999;margin-top:7px}
+button{background:var(--gold);border:0;border-radius:7px;padding:12px 17px;font-weight:bold;cursor:pointer}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:17px;margin-bottom:25px}
+.card,.content{background:var(--panel);border:1px solid #292929;padding:23px;border-radius:12px;margin-bottom:20px}
+.card p{color:#999;font-size:13px}
+.card h2{color:var(--gold);margin-top:14px;font-size:26px}
+.content h2{color:var(--gold);margin-bottom:17px;font-size:19px}
+.content p{color:#aaa;line-height:1.7}
+.section{display:none}
+.section.active{display:block}
+.form{display:grid;gap:12px;max-width:480px}
+input,select{width:100%;padding:13px;background:#090909;border:1px solid #444;color:white;border-radius:6px}
+table{width:100%;border-collapse:collapse;margin-top:15px;min-width:500px}
+th,td{text-align:left;padding:13px;border-bottom:1px solid #333;font-size:13px}
+th{color:var(--gold)}
+.table-wrap{overflow-x:auto}
+.message{color:var(--gold);margin-top:12px}
+@media(max-width:700px){
+.layout{display:block}
+.sidebar{width:100%;padding:17px}
+.sidebar nav{display:flex;overflow-x:auto}
+.sidebar a{white-space:nowrap;font-size:13px}
+.main{padding:20px 14px}
+}
+</style>
+</head>
+<body>
+<div class="layout">
+
+<aside class="sidebar">
+<div class="logo">VIRGINLAND</div>
+<p>LANDLORD MENU</p>
+<nav>
+<a class="active" onclick="openSection('overview',this)">📊 Overview</a>
+<a onclick="openSection('buildings',this)">🏢 Buildings</a>
+<a onclick="openSection('tenants',this)">👥 Tenants</a>
+<a onclick="openSection('rent',this)">💰 Rent</a>
+<a onclick="openSection('water',this)">💧 Water Bills</a>
+<a onclick="openSection('electricity',this)">⚡ Electricity</a>
+<a onclick="openSection('history',this)">📋 History</a>
+</nav>
+<p>ACCOUNT</p>
+<a onclick="logout()">🚪 Logout</a>
+</aside>
+
+<main class="main">
+<div class="topbar">
+<div>
+<h1>Landlord Dashboard</h1>
+<p>Manage your properties and rental operations.</p>
+</div>
+<button onclick="location.reload()">Refresh</button>
+</div>
+
+<div id="overview" class="section active">
+<div class="stats">
+<div class="card"><p>My Buildings</p><h2 id="buildingCount">—</h2></div>
+<div class="card"><p>My Tenants</p><h2 id="tenantCount">—</h2></div>
+<div class="card"><p>Rent Records</p><h2 id="rentCount">—</h2></div>
+<div class="card"><p>Water Bills</p><h2 id="waterCount">—</h2></div>
+</div>
+<div class="content">
+<h2>Property Overview</h2>
+<p id="connectionStatus">Checking account...</p>
+</div>
+</div>
+
+<div id="buildings" class="section">
+<div class="content">
+<h2>My Buildings</h2>
+<p>Building registration will be connected to the secure property database.</p>
+<form class="form" id="buildingForm">
+<input id="buildingName" placeholder="Building name" required>
+<input id="buildingAddress" placeholder="Building address" required>
+<button type="submit">Add Building</button>
+</form>
+<div id="buildingMessage" class="message"></div>
+<div class="table-wrap">
+<table>
+<thead><tr><th>Building</th><th>Address</th></tr></thead>
+<tbody id="buildingList"></tbody>
+</table>
+</div>
+</div>
+</div>
+
+<div id="tenants" class="section">
+<div class="content">
+<h2>Tenant Management</h2>
+<form class="form" id="tenantForm">
+<input id="tenantName" placeholder="Tenant full name" required>
+<input id="tenantEmail" type="email" placeholder="Tenant email" required>
+<input id="tenantUnit" placeholder="House / Unit number" required>
+<button type="submit">Register Tenant</button>
+</form>
+<div id="tenantMessage" class="message"></div>
+<div class="table-wrap">
+<table>
+<thead><tr><th>Name</th><th>Email</th><th>Unit</th></tr></thead>
+<tbody id="tenantList"></tbody>
+</table>
+</div>
+</div>
+</div>
+
+<div id="rent" class="section">
+<div class="content">
+<h2>Record Rent Payment</h2>
+<form class="form" id="rentForm">
+<input id="rentTenant" placeholder="Tenant UID" required>
+<input id="rentAmount" type="number" min="1" placeholder="Amount in KES" required>
+<input id="rentMonth" type="month" required>
+<select id="rentStatus">
+<option value="paid">Paid</option>
+<option value="pending">Pending</option>
+</select>
+<button type="submit">Save Rent Record</button>
+</form>
+<div id="rentMessage" class="message"></div>
+</div>
+</div>
+
+<div id="water" class="section">
+<div class="content">
+<h2>Water Bills</h2>
+<form class="form" id="waterForm">
+<input id="waterTenant" placeholder="Tenant UID" required>
+<input id="waterAmount" type="number" min="1" placeholder="Amount in KES" required>
+<input id="waterMonth" type="month" required>
+<button type="submit">Create Water Bill</button>
+</form>
+<div id="waterMessage" class="message"></div>
+</div>
+</div>
+
+<div id="electricity" class="section">
+<div class="content">
+<h2>Electricity Bills</h2>
+<form class="form" id="electricityForm">
+<input id="electricityTenant" placeholder="Tenant UID" required>
+<input id="electricityAmount" type="number" min="1" placeholder="Amount in KES" required>
+<input id="electricityMonth" type="month" required>
+<button type="submit">Create Electricity Bill</button>
+</form>
+<div id="electricityMessage" class="message"></div>
+</div>
+</div>
+
+<div id="history" class="section">
+<div class="content">
+<h2>Payment History</h2>
+<p>Your rent and utility records will appear here after the database connection is completed.</p>
+</div>
+</div>
+
+</main>
+</div>
+
+<script>
+function openSection(id,link){
+document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));
+document.getElementById(id).classList.add('active');
+document.querySelectorAll('.sidebar nav a').forEach(a=>a.classList.remove('active'));
+link.classList.add('active');
+}
+</script>
+
+<script type="module">
+import {auth,db} from "./firebase.js";
+import {onAuthStateChanged,signOut} from "https://www.gstatic.com/firebasejs/11.0.0/firebase-auth.js";
+import {doc,getDoc,collection,getDocs,addDoc,query,where,serverTimestamp} from "https://www.gstatic.com/firebasejs/11.0.0/firebase-firestore.js";
+
+let landlordId=null;
+const $=id=>document.getElementById(id);
+const show=(id,msg)=>$(id).textContent=msg;
+
+onAuthStateChanged(auth,async user=>{
+if(!user){location.replace("index.html");return;}
+try{
+const snap=await getDoc(doc(db,"users",user.uid));
+if(!snap.exists()||String(snap.data().role||"").toLowerCase()!=="landlord"||snap.data().status==="disabled"||snap.data().status==="pending"){
+await signOut(auth);location.replace("index.html");return;
+}
+landlordId=user.uid;
+show("connectionStatus","Landlord account connected.");
+await loadData();
+}catch(e){show("connectionStatus","Database access needs configuration: "+e.message);}
+});
+
+async function loadData(){
+const specs=[
+["buildings","buildingCount","buildingList"],
+["tenants","tenantCount","tenantList"],
+["rentPayments","rentCount",null],
+["waterBills","waterCount",null]
+];
+for(const [name,count,list] of specs){
+const q=query(collection(db,name),where("landlordId","==",landlordId));
+const snap=await getDocs(q);
+$(count).textContent=snap.size;
+if(list){
+$(list).innerHTML="";
+snap.forEach(d=>{
+const x=d.data();
+const tr=document.createElement("tr");
+const a=document.createElement("td");
+const b=document.createElement("td");
+a.textContent=name==="buildings"?x.name||"":x.name||"";
+b.textContent=name==="buildings"?x.address||"":x.email||"";
+tr.append(a,b);
+if(name==="tenants"){
+const c=document.createElement("td");
+c.textContent=x.unit||"";
+tr.append(c);
+}
+$(list).append(tr);
+});
+}
+}
+}
+
+async function saveForm(formId,collectionName,fields,messageId){
+$(formId).addEventListener("submit",async e=>{
+e.preventDefault();
+if(!landlordId){show(messageId,"Your account is not ready.");return;}
+try{
+const data={landlordId,createdAt:serverTimestamp()};
+fields.forEach(([id,key,type])=>{
+let value=$(id).value.trim();
+if(type==="number")value=Number(value);
+data[key]=value;
+});
+await addDoc(collection(db,collectionName),data);
+show(messageId,"Saved successfully.");
+$(formId).reset();
+await loadData();
+}catch(error){show(messageId,"Could not save: "+error.message);}
+});
+}
+
+saveForm("buildingForm","buildings",[
+["buildingName","name"],["buildingAddress","address"]
+],"buildingMessage");
+
+saveForm("tenantForm","tenants",[
+["tenantName","name"],["tenantEmail","email"],["tenantUnit","unit"]
+],"tenantMessage");
+
+saveForm("rentForm","rentPayments",[
+["rentTenant","tenantId"],["rentAmount","amount","number"],["rentMonth","month"],["rentStatus","status"]
+],"rentMessage");
+
+saveForm("waterForm","waterBills",[
+["waterTenant","tenantId"],["waterAmount","amount","number"],["waterMonth","month"]
+],"waterMessage");
+
+saveForm("electricityForm","electricityBills",[
+["electricityTenant","tenantId"],["electricityAmount","amount","number"],["electricityMonth","month"]
+],"electricityMessage");
+
+window.logout=async()=>{await signOut(auth);location.replace("index.html");};
+</script>
+</body>
+</html>
