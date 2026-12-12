@@ -292,19 +292,59 @@ footer {
   </div>
 </section>
 
+
 <section id="dashboardPage" class="page">
   <div class="panel">
-    <h2 id="dashboardTitle">Dashboard</h2>
-    <p id="dashboardWelcome"></p>
+    <h2 id="dashboardTitle">Tenant Dashboard</h2>
+    <p id="dashboardWelcome">Welcome to your account</p>
+
+    <h3>My Account</h3>
     <div class="dashboard-stat" id="dashboardEmail"></div>
     <div class="dashboard-stat" id="dashboardRole"></div>
-    <p>
-      Your account is connected. Property management
-      modules will be added after the secure backend setup.
-    </p>
-    <button id="logoutButton" class="full">LOG OUT</button>
+
+    <h3>My Payments Overview</h3>
+
+    <div class="dashboard-stat">
+      <strong>Rent Balance</strong>
+      <p id="tenantRentBalance">Not loaded yet</p>
+    </div>
+
+    <div class="dashboard-stat">
+      <strong>Water Bill</strong>
+      <p id="tenantWaterBill">Not loaded yet</p>
+    </div>
+
+    <div class="dashboard-stat">
+      <strong>Electricity Bill</strong>
+      <p id="tenantElectricityBill">Not loaded yet</p>
+    </div>
+
+    <h3>Payment History</h3>
+
+    <div class="dashboard-stat">
+      <p id="tenantPaymentHistory">
+        Your payment records will appear here.
+      </p>
+    </div>
+
+    <h3>My Bills</h3>
+
+    <div class="dashboard-stat">
+      <strong>Water Payments</strong>
+      <p>View your water billing records here.</p>
+    </div>
+
+    <div class="dashboard-stat">
+      <strong>Electricity Payments</strong>
+      <p>View your electricity billing records here.</p>
+    </div>
+
+    <button id="logoutButton" class="full">
+      LOG OUT
+    </button>
   </div>
 </section>
+
 
 </main>
 
