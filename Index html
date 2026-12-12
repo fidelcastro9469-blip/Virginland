@@ -1,0 +1,366 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Virginland | Building Manager</title>
+
+<style>
+:root {
+  --gold: #d6ad55;
+  --black: #090909;
+  --panel: #171717;
+  --muted: #999;
+  --white: #f5f5f5;
+}
+* {box-sizing:border-box;margin:0;padding:0}
+body {
+  background:var(--black);
+  color:var(--white);
+  font-family:Arial,sans-serif;
+}
+button,input {
+  font:inherit;
+}
+button {
+  cursor:pointer;
+}
+header {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  padding:20px 7%;
+  border-bottom:1px solid #292929;
+}
+.logo {
+  color:var(--gold);
+  font-size:23px;
+  font-weight:bold;
+  letter-spacing:2px;
+}
+nav {
+  display:flex;
+  align-items:center;
+  gap:22px;
+}
+nav a {
+  color:#ddd;
+  text-decoration:none;
+  font-size:14px;
+}
+.gold-btn {
+  background:var(--gold);
+  color:#111;
+  border:0;
+  border-radius:7px;
+  padding:13px 20px;
+  font-weight:bold;
+}
+.gold-btn:hover {background:#f0cc79}
+.hero {
+  min-height:520px;
+  padding:100px 8%;
+  display:flex;
+  align-items:center;
+  background:
+  linear-gradient(90deg,#090909 30%,#090909dd 65%,#09090999),
+  url("https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?w=1500")
+  center/cover;
+}
+.hero-content {max-width:650px}
+.hero h1 {
+  font-size:clamp(38px,6vw,65px);
+  line-height:1.12;
+  margin:20px 0;
+}
+.hero h1 span {color:var(--gold)}
+.hero p {
+  color:#bbb;
+  line-height:1.8;
+  max-width:550px;
+}
+.hero-actions {
+  display:flex;
+  gap:12px;
+  margin-top:28px;
+  flex-wrap:wrap;
+}
+.outline-btn {
+  background:transparent;
+  border:1px solid var(--gold);
+  color:var(--gold);
+  padding:13px 20px;
+  border-radius:7px;
+}
+section {padding:65px 8%}
+.section-title {
+  text-align:center;
+  margin-bottom:35px;
+}
+.section-title h2 {
+  color:var(--gold);
+  font-size:30px;
+  margin-bottom:10px;
+}
+.section-title p {color:var(--muted)}
+.features {
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
+  gap:20px;
+}
+.feature {
+  background:var(--panel);
+  border:1px solid #292929;
+  padding:28px;
+  border-radius:12px;
+}
+.feature h3 {
+  color:var(--gold);
+  margin:15px 0;
+}
+.feature p {color:#aaa;line-height:1.6}
+.icon {font-size:30px}
+#access {
+  background:#101010;
+}
+.login-options {
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(200px,1fr));
+  gap:18px;
+}
+.login-card {
+  background:var(--panel);
+  border:1px solid #333;
+  border-radius:12px;
+  padding:25px;
+  text-align:center;
+}
+.login-card h3 {
+  color:var(--gold);
+  margin:12px 0;
+}
+.login-card p {
+  color:#aaa;
+  font-size:14px;
+  margin-bottom:20px;
+}
+.login-card button {width:100%}
+.auth-box {
+  display:none;
+  max-width:430px;
+  margin:35px auto 0;
+  background:var(--panel);
+  padding:30px;
+  border:1px solid #444;
+  border-radius:12px;
+}
+.auth-box h2 {
+  color:var(--gold);
+  margin-bottom:20px;
+}
+.auth-box input {
+  width:100%;
+  padding:14px;
+  margin-bottom:13px;
+  background:#090909;
+  border:1px solid #444;
+  border-radius:6px;
+  color:white;
+}
+.auth-box .gold-btn {width:100%;margin-top:8px}
+.auth-box p {
+  color:#aaa;
+  margin-top:15px;
+  font-size:13px;
+}
+.auth-box a {color:var(--gold);cursor:pointer}
+.message {margin-top:12px;color:var(--gold)}
+footer {
+  padding:30px;
+  text-align:center;
+  border-top:1px solid #292929;
+  color:#888;
+  font-size:13px;
+}
+@media(max-width:650px) {
+  header {padding:17px 5%;flex-wrap:wrap;gap:15px}
+  nav {gap:12px;flex-wrap:wrap}
+  nav a {font-size:12px}
+  .hero {padding:75px 6%}
+  section {padding:50px 6%}
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <div class="logo">VIRGINLAND</div>
+  <nav>
+    <a href="#home">Home</a>
+    <a href="#features">Features</a>
+    <a href="#access">Account</a>
+    <button class="gold-btn" onclick="showAccess()">Login</button>
+  </nav>
+</header>
+
+<main>
+<div id="home">
+  <div class="hero">
+    <div class="hero-content">
+      <p style="color:#d6ad55;font-weight:bold;letter-spacing:3px">
+        SMART PROPERTY MANAGEMENT
+      </p>
+      <h1>Manage Your Properties <span>Smarter.</span></h1>
+      <p>
+        A modern property management platform for landlords
+        and tenants. Manage buildings, rent payments,
+        water bills and electricity bills in one place.
+      </p>
+      <div class="hero-actions">
+        <button class="gold-btn" onclick="showAccess()">Get Started</button>
+        <button class="outline-btn" onclick="document.getElementById('features').scrollIntoView()">Explore Platform</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<section id="features">
+  <div class="section-title">
+    <h2>Everything In One Place</h2>
+    <p>Powerful tools for modern property management.</p>
+  </div>
+
+  <div class="features">
+    <div class="feature">
+      <div class="icon">🏢</div>
+      <h3>Building Management</h3>
+      <p>Organize properties, buildings and rental units.</p>
+    </div>
+    <div class="feature">
+      <div class="icon">👥</div>
+      <h3>Tenant Management</h3>
+      <p>Manage tenant profiles and rental information.</p>
+    </div>
+    <div class="feature">
+      <div class="icon">💰</div>
+      <h3>Rent Payments</h3>
+      <p>Record payments and monitor outstanding rent.</p>
+    </div>
+    <div class="feature">
+      <div class="icon">💧</div>
+      <h3>Water Bills</h3>
+      <p>Manage water bills and tenant balances.</p>
+    </div>
+    <div class="feature">
+      <div class="icon">⚡</div>
+      <h3>Electricity Bills</h3>
+      <p>Track electricity bills and payment records.</p>
+    </div>
+    <div class="feature">
+      <div class="icon">📊</div>
+      <h3>Financial Reports</h3>
+      <p>Monitor property income and outstanding balances.</p>
+    </div>
+  </div>
+</section>
+
+<section id="access">
+  <div class="section-title">
+    <h2>Access Your Account</h2>
+    <p>Select your account type to continue.</p>
+  </div>
+
+  <div class="login-options">
+    <div class="login-card">
+      <div class="icon">🛡️</div>
+      <h3>Administrator</h3>
+      <p>Manage the entire platform.</p>
+      <button class="gold-btn" onclick="showLogin('admin')">Admin Login</button>
+    </div>
+
+    <div class="login-card">
+      <div class="icon">🏢</div>
+      <h3>Landlord</h3>
+      <p>Manage buildings and tenants.</p>
+      <button class="gold-btn" onclick="showLogin('landlord')">Landlord Login</button>
+    </div>
+
+    <div class="login-card">
+      <div class="icon">👤</div>
+      <h3>Tenant</h3>
+      <p>View your personal account.</p>
+      <button class="gold-btn" onclick="showLogin('tenant')">Tenant Login</button>
+    </div>
+  </div>
+
+  <div class="auth-box" id="loginBox">
+    <h2 id="loginTitle">Account Login</h2>
+    <form id="loginForm">
+      <input type="email" id="email" placeholder="Email address" required>
+      <input type="password" id="password" placeholder="Password" required>
+      <button type="submit" class="gold-btn">Login Securely</button>
+    </form>
+    <p id="registerLink">New tenant? <a onclick="showRegister()">Register here</a></p>
+    <p><a onclick="hideAuth()">Close</a></p>
+    <div class="message" id="loginMessage"></div>
+  </div>
+
+  <div class="auth-box" id="registerBox">
+    <h2>Tenant Registration</h2>
+    <form id="registerForm">
+      <input type="text" id="tenantName" placeholder="Full name" required>
+      <input type="email" id="tenantEmail" placeholder="Email address" required>
+      <input type="password" id="tenantPassword" placeholder="Password (minimum 6 characters)" minlength="6" required>
+      <button type="submit" class="gold-btn">Create Tenant Account</button>
+    </form>
+    <p><a onclick="showLogin('tenant')">Back to login</a></p>
+    <div class="message" id="registerMessage"></div>
+  </div>
+</section>
+</main>
+
+<footer>
+  © 2026 VIRGINLAND BUILDING MANAGER. All rights reserved.
+</footer>
+
+<script>
+let selectedRole = "";
+
+function showAccess() {
+  document.getElementById("access").scrollIntoView({behavior:"smooth"});
+}
+
+function showLogin(role) {
+  selectedRole = role;
+  document.getElementById("loginTitle").textContent =
+    role.charAt(0).toUpperCase() + role.slice(1) + " Login";
+
+  document.getElementById("loginBox").style.display = "block";
+  document.getElementById("registerBox").style.display = "none";
+
+  document.getElementById("registerLink").style.display =
+    role === "tenant" ? "block" : "none";
+
+  document.getElementById("loginMessage").textContent = "";
+  document.getElementById("loginBox").scrollIntoView({behavior:"smooth"});
+}
+
+function showRegister() {
+  document.getElementById("loginBox").style.display = "none";
+  document.getElementById("registerBox").style.display = "block";
+  document.getElementById("registerBox").scrollIntoView({behavior:"smooth"});
+}
+
+function hideAuth() {
+  document.getElementById("loginBox").style.display = "none";
+  document.getElementById("registerBox").style.display = "none";
+}
+</script>
+
+<script type="module" src="./app.js"></script>
+
+</body>
+</html>
+create mordern virginland website 
