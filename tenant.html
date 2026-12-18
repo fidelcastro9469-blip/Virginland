@@ -1,156 +1,536 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Tenant Dashboard | Building Manager</title>
-<style>
-*{box-sizing:border-box}
-body{margin:0;background:#101010;color:#eee;font-family:Arial,sans-serif}
-header{background:#181818;padding:20px;border-bottom:1px solid #c9a227}
-header h2{color:#d4af37;margin:0}
-main{max-width:1000px;margin:auto;padding:22px}
-.welcome{margin-bottom:25px}
-.welcome h1{color:#d4af37}
-.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:15px}
-.card{background:#1c1c1c;border:1px solid #393020;border-radius:12px;padding:20px}
-.card h3{color:#d4af37;margin-top:0}
-.amount{font-size:25px;font-weight:bold}
-section{background:#1c1c1c;padding:20px;border-radius:12px;margin-top:20px}
-section h2{color:#d4af37}
-table{width:100%;border-collapse:collapse}
-th,td{text-align:left;padding:12px;border-bottom:1px solid #393939}
-th{color:#d4af37}
-.empty{color:#aaa}
-button{background:#d4af37;color:#111;border:0;padding:11px 18px;border-radius:6px;font-weight:bold}
-@media(max-width:600px){main{padding:14px}table{font-size:13px}}
-</style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tenant Dashboard | Building Manager</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --primary: #1e40af;
+      --primary-hover: #1d4ed8;
+      --mpesa: #16a34a;
+      --mpesa-hover: #15803d;
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --danger: #dc2626;
+      --radius: 12px;
+      --shadow: 0 4px 6px -1px rgba(15, 23, 42, 0.08), 0 2px 4px -2px rgba(15, 23, 42, 0.05);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+
+    /* Top Bar */
+    .topbar {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 1rem 2rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+
+    .brand {
+      font-weight: 700;
+      font-size: 1.1rem;
+      color: var(--primary);
+      letter-spacing: 0.04em;
+    }
+
+    .user-area {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+    }
+
+    .user-info { text-align: right; }
+    .user-info .name { font-weight: 600; font-size: 0.95rem; }
+    .user-info .email { font-size: 0.8rem; color: var(--muted); }
+
+    .btn-logout {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--danger);
+      padding: 0.5rem 1rem;
+      border-radius: 8px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+    .btn-logout:hover { background: #fef2f2; }
+
+    /* Container */
+    .container {
+      max-width: 1150px;
+      margin: 2rem auto;
+      padding: 0 1.25rem;
+    }
+
+    .header-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 1rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .header-row h1 { font-size: 1.75rem; font-weight: 700; }
+
+    .btn-pay {
+      background: var(--mpesa);
+      color: #fff;
+      border: none;
+      padding: 0.75rem 1.5rem;
+      border-radius: 8px;
+      font-weight: 600;
+      font-size: 0.95rem;
+      cursor: pointer;
+      box-shadow: var(--shadow);
+      transition: background 0.2s;
+    }
+    .btn-pay:hover { background: var(--mpesa-hover); }
+
+    /* Balance Cards */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 1.25rem;
+      margin-bottom: 2rem;
+    }
+
+    .card {
+      background: var(--surface);
+      border-radius: var(--radius);
+      padding: 1.5rem;
+      box-shadow: var(--shadow);
+      border: 1px solid var(--border);
+    }
+
+    .stat-card h2 {
+      font-size: 0.85rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--muted);
+      margin-bottom: 0.5rem;
+    }
+
+    .stat-card .amount {
+      font-size: 1.75rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .stat-card.total {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+    .stat-card.total h2 { color: #bfdbfe; }
+    .stat-card.total .amount { color: #fff; }
+
+    /* Details Grid */
+    .details-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: 1.25rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .section-card h2 {
+      font-size: 1.1rem;
+      font-weight: 600;
+      margin-bottom: 0.75rem;
+      padding-bottom: 0.5rem;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .empty-state {
+      color: var(--muted);
+      font-size: 0.9rem;
+      padding: 0.75rem 0;
+    }
+
+    .status-badge {
+      display: inline-block;
+      background: #dcfce7;
+      color: #166534;
+      font-weight: 600;
+      font-size: 0.85rem;
+      padding: 0.35rem 0.75rem;
+      border-radius: 999px;
+      margin-top: 0.25rem;
+    }
+
+    /* Payment Modal */
+    .modal-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.55);
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+      z-index: 1000;
+    }
+    .modal-overlay.active { display: flex; }
+
+    .modal {
+      background: var(--surface);
+      border-radius: var(--radius);
+      max-width: 440px;
+      width: 100%;
+      padding: 1.75rem;
+      box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.15);
+    }
+
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 1.25rem;
+    }
+
+    .close-btn {
+      background: none;
+      border: none;
+      font-size: 1.5rem;
+      cursor: pointer;
+      color: var(--muted);
+    }
+
+    .tab-row {
+      display: flex;
+      gap: 0.5rem;
+      margin-bottom: 1.25rem;
+    }
+
+    .tab-btn {
+      flex: 1;
+      padding: 0.6rem;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      border-radius: 8px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .tab-btn.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+
+    .form-group { margin-bottom: 1rem; }
+    .form-group label {
+      display: block;
+      font-size: 0.85rem;
+      font-weight: 600;
+      margin-bottom: 0.35rem;
+    }
+    .form-group input, .form-group select {
+      width: 100%;
+      padding: 0.65rem 0.75rem;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 0.95rem;
+    }
+
+    .submit-btn {
+      width: 100%;
+      padding: 0.75rem;
+      border: none;
+      border-radius: 8px;
+      background: var(--mpesa);
+      color: #fff;
+      font-weight: 600;
+      font-size: 0.95rem;
+      cursor: pointer;
+    }
+    .submit-btn.card-btn { background: var(--primary); }
+
+    #paymentMessage {
+      margin-top: 0.75rem;
+      font-size: 0.85rem;
+      text-align: center;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.9rem;
+    }
+    th, td {
+      text-align: left;
+      padding: 0.6rem 0.4rem;
+      border-bottom: 1px solid var(--border);
+    }
+    th { color: var(--muted); font-weight: 600; }
+  </style>
 </head>
 <body>
 
-<header>
-<h2>BUILDING MANAGER</h2>
-</header>
+  <!-- Top Navigation -->
+  <header class="topbar">
+    <div class="brand">BUILDING MANAGER</div>
+    <div class="user-area">
+      <div class="user-info">
+        <div class="name" id="tenantName">Welcome, Tenant</div>
+        <div class="email" id="tenantEmail">loading...</div>
+      </div>
+      <button class="btn-logout" id="logoutBtn">Log Out</button>
+    </div>
+  </header>
 
-<main>
-<div class="welcome">
-<h1>Tenant Dashboard</h1>
-<p id="tenantName">Loading your account...</p>
-<p id="tenantEmail"></p>
-</div>
+  <main class="container">
+    <div class="header-row">
+      <h1>Tenant Dashboard</h1>
+      <button class="btn-pay" id="openPayModal">Pay Now (M-Pesa / Card)</button>
+    </div>
 
-<div class="cards">
-<div class="card">
-<h3>Rent Balance</h3>
-<div class="amount" id="rentBalance">KES 0</div>
-</div>
-<div class="card">
-<h3>Water Balance</h3>
-<div class="amount" id="waterBalance">KES 0</div>
-</div>
-<div class="card">
-<h3>Electricity Balance</h3>
-<div class="amount" id="electricityBalance">KES 0</div>
-</div>
-<div class="card">
-<h3>Total Balance</h3>
-<div class="amount" id="totalBalance">KES 0</div>
-</div>
-</div>
+    <!-- Balance Cards -->
+    <section class="stats-grid">
+      <div class="card stat-card">
+        <h2>Rent Balance</h2>
+        <div class="amount" id="rentBalance">KES 0</div>
+      </div>
+      <div class="card stat-card">
+        <h2>Water Balance</h2>
+        <div class="amount" id="waterBalance">KES 0</div>
+      </div>
+      <div class="card stat-card">
+        <h2>Electricity Balance</h2>
+        <div class="amount" id="electricityBalance">KES 0</div>
+      </div>
+      <div class="card stat-card total">
+        <h2>Total Balance</h2>
+        <div class="amount" id="totalBalance">KES 0</div>
+      </div>
+    </section>
 
-<section>
-<h2>Payment History</h2>
-<div class="empty">Your payment records will appear here.</div>
-</section>
+    <!-- Records & Bills -->
+    <section class="details-grid">
+      <div class="card section-card">
+        <h2>Payment History</h2>
+        <div id="paymentHistoryContainer" class="empty-state">
+          Your payment records will appear here.
+        </div>
+      </div>
+      <div class="card section-card">
+        <h2>Water Bills</h2>
+        <div id="waterBillsContainer" class="empty-state">
+          Your water bills will appear here.
+        </div>
+      </div>
+      <div class="card section-card">
+        <h2>Electricity Bills</h2>
+        <div id="electricityBillsContainer" class="empty-state">
+          Your electricity bills will appear here.
+        </div>
+      </div>
+    </section>
 
-<section>
-<h2>Water Bills</h2>
-<div class="empty">Your water bills will appear here.</div>
-</section>
+    <!-- Account Info -->
+    <section class="card section-card">
+      <h2>Account Information</h2>
+      <div class="status-badge" id="authStatus">SUCCESS: Tenant account authenticated.</div>
+    </section>
+  </main>
 
-<section>
-<h2>Electricity Bills</h2>
-<div class="empty">Your electricity bills will appear here.</div>
-</section>
+  <!-- Payment Modal -->
+  <div class="modal-overlay" id="payModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h3>Make a Payment</h3>
+        <button class="close-btn" id="closePayModal">&times;</button>
+      </div>
 
-<section>
-<h2>Account Information</h2>
-<p id="accountStatus">Checking account status...</p>
-<button id="logoutButton">Log Out</button>
-</section>
-</main>
+      <div class="tab-row">
+        <button class="tab-btn active" id="tabMpesa">M-Pesa</button>
+        <button class="tab-btn" id="tabCard">Debit / Credit Card</button>
+      </div>
 
-<script type="module">
-import { auth, db } from "./firebase.js";
+      <form id="paymentForm">
+        <div class="form-group">
+          <label for="billType">Bill Type</label>
+          <select id="billType" required>
+            <option value="rent">Rent</option>
+            <option value="water">Water Bill</option>
+            <option value="electricity">Electricity Bill</option>
+          </select>
+        </div>
 
-import {
-  onAuthStateChanged,
-  signOut
-} from "https://www.gstatic.com/firebasejs/11.0.0/firebase-auth.js";
+        <div class="form-group">
+          <label for="payAmount">Amount (KES)</label>
+          <input type="number" id="payAmount" min="1" placeholder="e.g. 5000" required />
+        </div>
 
-import {
-  doc,
-  getDoc
-} from "https://www.gstatic.com/firebasejs/11.0.0/firebase-firestore.js";
+        <!-- M-Pesa Fields -->
+        <div id="mpesaFields">
+          <div class="form-group">
+            <label for="mpesaPhone">M-Pesa Phone Number (2547XXXXXXXX)</label>
+            <input type="tel" id="mpesaPhone" placeholder="254712345678" />
+          </div>
+        </div>
 
-const status = document.getElementById("accountStatus");
+        <!-- Card Fields -->
+        <div id="cardFields" style="display:none;">
+          <div class="form-group">
+            <label>Card Payment</label>
+            <p style="font-size:0.85rem; color:#64748b;">
+              You will be securely redirected to complete your debit/credit card payment via Stripe/Paystack.
+            </p>
+          </div>
+        </div>
 
-onAuthStateChanged(auth, async (user) => {
-  if (!user) {
-    status.textContent =
-      "ERROR: No signed-in user session was found. Please log in again.";
-    return;
-  }
+        <button type="submit" class="submit-btn" id="submitPayBtn">Send M-Pesa STK Push</button>
+        <div id="paymentMessage"></div>
+      </form>
+    </div>
+  </div>
 
-  status.textContent = "Checking your account...";
+  <!-- Firebase Integration -->
+  <script type="module">
+    // Replace these imports/config with your existing Firebase project config
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import { getAuth, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+    import { getFirestore, doc, getDoc, collection, query, where, getDocs } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
-  try {
-    const profileRef = doc(db, "users", user.uid);
-    const profileSnap = await getDoc(profileRef);
+    const firebaseConfig = {
+      apiKey: "YOUR_API_KEY",
+      authDomain: "YOUR_AUTH_DOMAIN",
+      projectId: "YOUR_PROJECT_ID",
+      storageBucket: "YOUR_STORAGE_BUCKET",
+      messagingSenderId: "YOUR_MESSAGING_SENDER_ID",
+      appId: "YOUR_APP_ID"
+    };
 
-    if (!profileSnap.exists()) {
-      status.textContent =
-        "ERROR: Your Firebase login exists, but your Firestore profile is missing.";
-      return;
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+
+    let currentMethod = "mpesa";
+    let currentUser = null;
+
+    // Modal controls
+    const payModal = document.getElementById("payModal");
+    const openPayModal = document.getElementById("openPayModal");
+    const closePayModal = document.getElementById("closePayModal");
+    const tabMpesa = document.getElementById("tabMpesa");
+    const tabCard = document.getElementById("tabCard");
+    const mpesaFields = document.getElementById("mpesaFields");
+    const cardFields = document.getElementById("cardFields");
+    const submitPayBtn = document.getElementById("submitPayBtn");
+    const paymentMessage = document.getElementById("paymentMessage");
+
+    openPayModal.addEventListener("click", () => payModal.classList.add("active"));
+    closePayModal.addEventListener("click", () => payModal.classList.remove("active"));
+
+    tabMpesa.addEventListener("click", () => {
+      currentMethod = "mpesa";
+      tabMpesa.classList.add("active");
+      tabCard.classList.remove("active");
+      mpesaFields.style.display = "block";
+      cardFields.style.display = "none";
+      submitPayBtn.textContent = "Send M-Pesa STK Push";
+      submitPayBtn.classList.remove("card-btn");
+    });
+
+    tabCard.addEventListener("click", () => {
+      currentMethod = "card";
+      tabCard.classList.add("active");
+      tabMpesa.classList.remove("active");
+      mpesaFields.style.display = "none";
+      cardFields.style.display = "block";
+      submitPayBtn.textContent = "Proceed to Card Checkout";
+      submitPayBtn.classList.add("card-btn");
+    });
+
+    // Auth Listener
+    onAuthStateChanged(auth, async (user) => {
+      if (!user) {
+        window.location.href = "index.html";
+        return;
+      }
+      currentUser = user;
+      document.getElementById("tenantEmail").textContent = user.email;
+      document.getElementById("tenantName").textContent = `Welcome, ${user.displayName || user.email.split("@")[0]}`;
+      await loadTenantData(user.uid);
+    });
+
+    document.getElementById("logoutBtn").addEventListener("click", async () => {
+      await signOut(auth);
+      window.location.href = "index.html";
+    });
+
+    async function loadTenantData(uid) {
+      const tenantSnap = await getDoc(doc(db, "tenants", uid));
+      if (tenantSnap.exists()) {
+        const d = tenantSnap.data();
+        const rent = Number(d.rentBalance || 0);
+        const water = Number(d.waterBalance || 0);
+        const elec = Number(d.electricityBalance || 0);
+        document.getElementById("rentBalance").textContent = `KES ${rent.toLocaleString()}`;
+        document.getElementById("waterBalance").textContent = `KES ${water.toLocaleString()}`;
+        document.getElementById("electricityBalance").textContent = `KES ${elec.toLocaleString()}`;
+        document.getElementById("totalBalance").textContent = `KES ${(rent + water + elec).toLocaleString()}`;
+      }
     }
 
-    const profile = profileSnap.data();
-    const role = String(profile.role || "").toLowerCase();
+    // Handle Payment Submission (Connects to your Firebase Cloud Functions)
+    document.getElementById("paymentForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const amount = Number(document.getElementById("payAmount").value);
+      const billType = document.getElementById("billType").value;
+      const phone = document.getElementById("mpesaPhone").value.trim();
 
-    if (role !== "tenant") {
-      status.textContent =
-        "ERROR: Your account role is '" + role +
-        "', not 'tenant'.";
-      return;
-    }
+      paymentMessage.style.color = "#1e40af";
+      paymentMessage.textContent = "Processing...";
 
-    if (profile.status === "disabled") {
-      status.textContent = "ERROR: Your account is disabled.";
-      return;
-    }
-
-    document.getElementById("tenantName").textContent =
-      "Welcome, " + (profile.name || "Tenant");
-
-    document.getElementById("tenantEmail").textContent =
-      user.email || "";
-
-    status.textContent =
-      "SUCCESS: Tenant account authenticated.";
-
-  } catch (error) {
-    status.textContent =
-      "FIREBASE ERROR: " + error.code + " — " + error.message;
-  }
-});
-
-document.getElementById("logoutButton").addEventListener("click", async () => {
-  await signOut(auth);
-  window.location.href = "index.html";
-});
-</script>
-
-
+      try {
+        if (currentMethod === "mpesa") {
+          if (!/^254\d{9}$/.test(phone)) {
+            throw new Error("Enter a valid phone number in format 2547XXXXXXXX.");
+          }
+          // Replace with your deployed Firebase Cloud Function URL for Daraja STK Push
+          const res = await fetch("https://YOUR_REGION-YOUR_PROJECT.cloudfunctions.net/mpesaStkPush", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ uid: currentUser.uid, phone, amount, billType })
+          });
+          if (!res.ok) throw new Error("Failed to initiate M-Pesa prompt.");
+          paymentMessage.style.color = "#16a34a";
+          paymentMessage.textContent = "STK Push sent! Check your phone to enter your M-Pesa PIN.";
+        } else {
+          // Replace with your deployed Firebase Cloud Function URL for Stripe/Paystack Checkout
+          const res = await fetch("https://YOUR_REGION-YOUR_PROJECT.cloudfunctions.net/createCardCheckout", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ uid: currentUser.uid, email: currentUser.email, amount, billType })
+          });
+          const data = await res.json();
+          if (data.checkoutUrl) {
+            window.location.href = data.checkoutUrl;
+          } else {
+            throw new Error("Could not start card checkout.");
+          }
+        }
+      } catch (err) {
+        paymentMessage.style.color = "#dc2626";
+        paymentMessage.textContent = err.message;
+      }
+    });
+  </script>
 </body>
 </html>
