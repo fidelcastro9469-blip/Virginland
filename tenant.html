@@ -402,23 +402,9 @@
 
   <!-- Firebase Integration -->
   <script type="module">
-    // Replace these imports/config with your existing Firebase project config
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-    import { getAuth, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-    import { getFirestore, doc, getDoc, collection, query, where, getDocs } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
-
-    const firebaseConfig = {
-      apiKey: "YOUR_API_KEY",
-      authDomain: "YOUR_AUTH_DOMAIN",
-      projectId: "YOUR_PROJECT_ID",
-      storageBucket: "YOUR_STORAGE_BUCKET",
-      messagingSenderId: "YOUR_MESSAGING_SENDER_ID",
-      appId: "YOUR_APP_ID"
-    };
-
-    const app = initializeApp(firebaseConfig);
-    const auth = getAuth(app);
-    const db = getFirestore(app);
+    import { auth, db } from "./firebase.js";
+    import { onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/11.0.0/firebase-auth.js";
+    import { doc, getDoc } from "https://www.gstatic.com/firebasejs/11.0.0/firebase-firestore.js";
 
     let currentMethod = "mpesa";
     let currentUser = null;
@@ -460,31 +446,45 @@
     // Auth Listener
     onAuthStateChanged(auth, async (user) => {
       if (!user) {
-        window.location.href = "index.html";
+        window.location.replace("index.html");
         return;
       }
+
       currentUser = user;
-      document.getElementById("tenantEmail").textContent = user.email;
-      document.getElementById("tenantName").textContent = `Welcome, ${user.displayName || user.email.split("@")[0]}`;
+      document.getElementById("tenantEmail").textContent = user.email || "";
+
+      try {
+        const userSnap = await getDoc(doc(db, "users", user.uid));
+        const profileName = userSnap.exists() ? userSnap.data().name : "";
+        document.getElementById("tenantName").textContent =
+          `Welcome, ${profileName || user.displayName || user.email?.split("@")[0] || "Tenant"}`;
+      } catch (err) {
+        console.error("Failed to load user profile:", err);
+      }
+
       await loadTenantData(user.uid);
     });
 
     document.getElementById("logoutBtn").addEventListener("click", async () => {
       await signOut(auth);
-      window.location.href = "index.html";
+      window.location.replace("index.html");
     });
 
     async function loadTenantData(uid) {
-      const tenantSnap = await getDoc(doc(db, "tenants", uid));
-      if (tenantSnap.exists()) {
-        const d = tenantSnap.data();
-        const rent = Number(d.rentBalance || 0);
-        const water = Number(d.waterBalance || 0);
-        const elec = Number(d.electricityBalance || 0);
-        document.getElementById("rentBalance").textContent = `KES ${rent.toLocaleString()}`;
-        document.getElementById("waterBalance").textContent = `KES ${water.toLocaleString()}`;
-        document.getElementById("electricityBalance").textContent = `KES ${elec.toLocaleString()}`;
-        document.getElementById("totalBalance").textContent = `KES ${(rent + water + elec).toLocaleString()}`;
+      try {
+        const tenantSnap = await getDoc(doc(db, "tenants", uid));
+        if (tenantSnap.exists()) {
+          const d = tenantSnap.data();
+          const rent = Number(d.rentBalance || 0);
+          const water = Number(d.waterBalance || 0);
+          const elec = Number(d.electricityBalance || 0);
+          document.getElementById("rentBalance").textContent = `KES ${rent.toLocaleString()}`;
+          document.getElementById("waterBalance").textContent = `KES ${water.toLocaleString()}`;
+          document.getElementById("electricityBalance").textContent = `KES ${elec.toLocaleString()}`;
+          document.getElementById("totalBalance").textContent = `KES ${(rent + water + elec).toLocaleString()}`;
+        }
+      } catch (err) {
+        console.error("Failed to load tenant balances:", err);
       }
     }
 
@@ -503,7 +503,6 @@
           if (!/^254\d{9}$/.test(phone)) {
             throw new Error("Enter a valid phone number in format 2547XXXXXXXX.");
           }
-          // Replace with your deployed Firebase Cloud Function URL for Daraja STK Push
           const res = await fetch("https://YOUR_REGION-YOUR_PROJECT.cloudfunctions.net/mpesaStkPush", {
             method: "POST",
             headers: { "Content-Type": "application/json" },
@@ -513,7 +512,6 @@
           paymentMessage.style.color = "#16a34a";
           paymentMessage.textContent = "STK Push sent! Check your phone to enter your M-Pesa PIN.";
         } else {
-          // Replace with your deployed Firebase Cloud Function URL for Stripe/Paystack Checkout
           const res = await fetch("https://YOUR_REGION-YOUR_PROJECT.cloudfunctions.net/createCardCheckout", {
             method: "POST",
             headers: { "Content-Type": "application/json" },
