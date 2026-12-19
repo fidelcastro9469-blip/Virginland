@@ -63,6 +63,7 @@ body{
 .topbar p{color:var(--muted);margin-top:7px}
 button{
   background:var(--gold);
+  color:#090909;
   border:0;
   border-radius:7px;
   padding:12px 17px;
@@ -103,6 +104,40 @@ button{
 .section{display:none}
 .section.active{display:block}
 .status{color:var(--gold);margin-top:12px}
+
+.toolbar{
+  display:flex;
+  gap:12px;
+  margin:18px 0;
+  flex-wrap:wrap;
+  align-items:center;
+}
+.toolbar input,.toolbar select{
+  padding:10px 12px;
+  border-radius:7px;
+  border:1px solid #333;
+  background:#111;
+  color:#fff;
+  font-size:14px;
+}
+.toolbar input{min-width:230px;flex:1}
+.totals{margin-left:auto;color:var(--gold);font-weight:bold}
+.table-wrap{overflow-x:auto;border:1px solid #292929;border-radius:10px}
+table{width:100%;border-collapse:collapse;min-width:680px}
+th,td{padding:12px 14px;text-align:left;border-bottom:1px solid #262626;font-size:14px}
+th{background:#121212;color:var(--gold)}
+.badge{
+  display:inline-block;
+  padding:4px 9px;
+  border-radius:999px;
+  font-size:11px;
+  font-weight:bold;
+  text-transform:uppercase;
+}
+.badge.paid{background:#14532d;color:#86efac}
+.badge.pending{background:#422006;color:#fde047}
+.badge.failed{background:#450a0a;color:#fca5a5}
+
 @media(max-width:700px){
   .layout{display:block}
   .sidebar{width:100%;padding:17px}
@@ -199,7 +234,37 @@ button{
 <div id="payments" class="section">
   <div class="content">
     <h2>Payment Monitoring</h2>
-    <p>Monitor rent payments, water bills and electricity bills.</p>
+    <p>Monitor rent payments, water bills and electricity bills in real time.</p>
+
+    <div class="toolbar">
+      <input id="paymentSearch" type="search" placeholder="Search phone, account/unit, receipt, description...">
+      <select id="paymentStatusFilter">
+        <option value="all">All statuses</option>
+        <option value="paid">Paid</option>
+        <option value="pending">Pending</option>
+        <option value="failed">Failed</option>
+      </select>
+      <div id="paidTotal" class="totals">Total Paid: KES 0</div>
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Date</th>
+            <th>Unit / Ref</th>
+            <th>Phone</th>
+            <th>Amount (KES)</th>
+            <th>Receipt</th>
+            <th>Status</th>
+            <th>Notes</th>
+          </tr>
+        </thead>
+        <tbody id="paymentsBody">
+          <tr><td colspan="7">Waiting for authentication...</td></tr>
+        </tbody>
+      </table>
+    </div>
   </div>
 </div>
 
@@ -238,12 +303,90 @@ import {
 } from "https://www.gstatic.com/firebasejs/11.0.0/firebase-auth.js";
 
 import {
-  doc,getDoc,collection,getDocs
+  doc,getDoc,collection,getDocs,query,orderBy,onSnapshot
 } from "https://www.gstatic.com/firebasejs/11.0.0/firebase-firestore.js";
 
 const status=document.getElementById("systemStatus");
+const paymentsBody=document.getElementById("paymentsBody");
+const paymentSearch=document.getElementById("paymentSearch");
+const paymentStatusFilter=document.getElementById("paymentStatusFilter");
+const paidTotalEl=document.getElementById("paidTotal");
+
+let paymentRows=[];
+let unsubscribePayments=null;
+
+function escapeHtml(value){
+  return String(value ?? "")
+    .replace(/&/g,"&amp;")
+    .replace(/</g,"&lt;")
+    .replace(/>/g,"&gt;")
+    .replace(/"/g,"&quot;");
+}
+
+function formatDate(value){
+  if(!value) return "—";
+  const date=typeof value?.toDate==="function" ? value.toDate() : new Date(value);
+  return Number.isNaN(date.getTime()) ? String(value) : date.toLocaleString();
+}
+
+function renderPayments(){
+  const q=(paymentSearch.value||"").trim().toLowerCase();
+  const statusFilter=paymentStatusFilter.value;
+
+  const filtered=paymentRows.filter(row=>{
+    const rowStatus=String(row.status||"pending").toLowerCase();
+    const matchesStatus=statusFilter==="all" || rowStatus===statusFilter;
+    const haystack=[
+      row.accountNumber,
+      row.accountReference,
+      row.phone,
+      row.receiptNumber,
+      row.description,
+      row.resultDesc
+    ].join(" ").toLowerCase();
+    return matchesStatus && (!q || haystack.includes(q));
+  });
+
+  const paidSum=filtered
+    .filter(row=>String(row.status||"").toLowerCase()==="paid")
+    .reduce((sum,row)=>sum+Number(row.amountPaid ?? row.amount ?? 0),0);
+
+  paidTotalEl.textContent=`Total Paid: KES ${paidSum.toLocaleString()}`;
+
+  if(!filtered.length){
+    paymentsBody.innerHTML=`<tr><td colspan="7">No matching payments found.</td></tr>`;
+    return;
+  }
+
+  paymentsBody.innerHTML=filtered.map(row=>{
+    const st=String(row.status||"pending").toLowerCase();
+    const badgeClass=["paid","pending","failed"].includes(st) ? st : "pending";
+    const amount=Number(row.amountPaid ?? row.amount ?? 0).toLocaleString();
+    const unitRef=row.accountNumber || row.accountReference || "—";
+    const notes=row.resultDesc || row.description || "—";
+    return `
+      <tr>
+        <td>${escapeHtml(formatDate(row.createdAt || row.updatedAt))}</td>
+        <td>${escapeHtml(unitRef)}</td>
+        <td>${escapeHtml(row.phone || "—")}</td>
+        <td>${escapeHtml(amount)}</td>
+        <td>${escapeHtml(row.receiptNumber || "—")}</td>
+        <td><span class="badge ${badgeClass}">${escapeHtml(st)}</span></td>
+        <td>${escapeHtml(notes)}</td>
+      </tr>
+    `;
+  }).join("");
+}
+
+paymentSearch.addEventListener("input",renderPayments);
+paymentStatusFilter.addEventListener("change",renderPayments);
 
 onAuthStateChanged(auth,async(user)=>{
+  if(unsubscribePayments){
+    unsubscribePayments();
+    unsubscribePayments=null;
+  }
+
   if(!user){
     location.replace("index.html");
     return;
@@ -280,8 +423,14 @@ onAuthStateChanged(auth,async(user)=>{
     const buildings=await getDocs(collection(db,"buildings"));
     document.getElementById("buildingCount").textContent=buildings.size;
 
-    const payments=await getDocs(collection(db,"rentPayments"));
-    document.getElementById("paymentCount").textContent=payments.size;
+    const paymentsQuery=query(collection(db,"rentPayments"),orderBy("createdAt","desc"));
+    unsubscribePayments=onSnapshot(paymentsQuery,(snap)=>{
+      document.getElementById("paymentCount").textContent=snap.size;
+      paymentRows=snap.docs.map(d=>({id:d.id,...d.data()}));
+      renderPayments();
+    },(err)=>{
+      paymentsBody.innerHTML=`<tr><td colspan="7">Payments error: ${escapeHtml(err.message)}</td></tr>`;
+    });
 
   }catch(error){
     status.textContent="Database access needs configuration: "+error.message;
@@ -289,6 +438,10 @@ onAuthStateChanged(auth,async(user)=>{
 });
 
 window.logout=async()=>{
+  if(unsubscribePayments){
+    unsubscribePayments();
+    unsubscribePayments=null;
+  }
   await signOut(auth);
   location.replace("index.html");
 };
