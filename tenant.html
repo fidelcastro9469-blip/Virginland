@@ -24,7 +24,7 @@
     .card {
       background: #ffffff;
       width: 100%;
-      max-width: 440px;
+      max-width: 460px;
       padding: 28px;
       border-radius: 12px;
       box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08);
@@ -43,7 +43,7 @@
     }
 
     .form-group {
-      margin-bottom: 16px;
+      margin-bottom: 14px;
     }
 
     label {
@@ -68,6 +68,19 @@
       border-color: #16a34a;
     }
 
+    .total-box {
+      background-color: #f9fafb;
+      border: 1px solid #e5e7eb;
+      border-radius: 8px;
+      padding: 12px;
+      margin: 16px 0;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-weight: 700;
+      color: #111827;
+    }
+
     button {
       width: 100%;
       padding: 12px;
@@ -79,7 +92,6 @@
       font-weight: 600;
       cursor: pointer;
       transition: background-color 0.2s;
-      margin-top: 8px;
     }
 
     button:hover {
@@ -97,6 +109,7 @@
       border-radius: 8px;
       font-size: 0.9rem;
       display: none;
+      white-space: pre-wrap;
     }
 
     .status-success {
@@ -114,7 +127,7 @@
 </head>
 <body>
   <div class="card">
-    <h1>Tenant Rent Payment</h1>
+    <h1>Tenant Rent &amp; Bills Payment</h1>
     <p class="subtitle">Pay securely via M-Pesa Paybill</p>
 
     <form id="paybillForm">
@@ -150,12 +163,40 @@
       </div>
 
       <div class="form-group">
-        <label for="amount">Amount (KES)</label>
+        <label for="rent">Rent (KES)</label>
         <input
           type="number"
-          id="amount"
-          min="1"
-          placeholder="e.g. 15000"
+          id="rent"
+          class="bill-input"
+          min="0"
+          step="1"
+          value="0"
+          required
+        />
+      </div>
+
+      <div class="form-group">
+        <label for="water">Water Bill (KES)</label>
+        <input
+          type="number"
+          id="water"
+          class="bill-input"
+          min="0"
+          step="1"
+          value="0"
+          required
+        />
+      </div>
+
+      <div class="form-group">
+        <label for="electricity">Electricity Bill (KES)</label>
+        <input
+          type="number"
+          id="electricity"
+          class="bill-input"
+          min="0"
+          step="1"
+          value="0"
           required
         />
       </div>
@@ -165,8 +206,13 @@
         <input
           type="text"
           id="description"
-          placeholder="e.g. December Rent"
+          placeholder="e.g. December Rent, Water &amp; Electricity"
         />
+      </div>
+
+      <div class="total-box">
+        <span>Total Amount</span>
+        <span id="totalDisplay">KES 0</span>
       </div>
 
       <button type="submit" id="submitBtn">Pay Now</button>
@@ -178,11 +224,31 @@
   <script>
     const SUPABASE_FUNCTION_URL =
       "https://qmtzdavlcxwktzygusxf.supabase.co/functions/v1/mpesa-sdk";
-    const SUPABASE_ANON_KEY = "YOUR_SUPABASE_PUBLISHABLE_KEY";
+    const SUPABASE_ANON_KEY =
+      "sb_publishable_pQEU6ejPhXQnBCgm9vhUhQ_rjgUZIs_";
 
     const form = document.getElementById("paybillForm");
     const submitBtn = document.getElementById("submitBtn");
     const statusMessage = document.getElementById("statusMessage");
+    const totalDisplay = document.getElementById("totalDisplay");
+    const billInputs = document.querySelectorAll(".bill-input");
+
+    function getBreakdown() {
+      const rent = Number(document.getElementById("rent").value) || 0;
+      const water = Number(document.getElementById("water").value) || 0;
+      const electricity = Number(document.getElementById("electricity").value) || 0;
+      const total = rent + water + electricity;
+      return { rent, water, electricity, total };
+    }
+
+    function updateTotal() {
+      const { total } = getBreakdown();
+      totalDisplay.textContent = `KES ${total.toLocaleString()}`;
+    }
+
+    billInputs.forEach((input) => {
+      input.addEventListener("input", updateTotal);
+    });
 
     function showStatus(message, isSuccess) {
       statusMessage.textContent = message;
@@ -193,6 +259,12 @@
     form.addEventListener("submit", async (e) => {
       e.preventDefault();
 
+      const { rent, water, electricity, total } = getBreakdown();
+      if (total <= 0) {
+        showStatus("Error: Please enter an amount greater than 0 for at least one bill.", false);
+        return;
+      }
+
       submitBtn.disabled = true;
       submitBtn.textContent = "Processing...";
       statusMessage.style.display = "none";
@@ -201,9 +273,15 @@
         phone: document.getElementById("phone").value.trim(),
         paybillNumber: document.getElementById("paybill").value.trim(),
         accountNumber: document.getElementById("account").value.trim(),
-        amount: Number(document.getElementById("amount").value),
+        amount: total,
+        breakdown: {
+          rent,
+          water,
+          electricity,
+        },
         description:
-          document.getElementById("description").value.trim() || "Rent Payment",
+          document.getElementById("description").value.trim() ||
+          "Rent, Water & Electricity Payment",
       };
 
       try {
@@ -217,17 +295,18 @@
           body: JSON.stringify(payload),
         });
 
-        const data = await response.json();
+        const data = await response.json().catch(() => ({}));
 
         if (!response.ok) {
           throw new Error(data.error || data.message || "Payment request failed.");
         }
 
         showStatus(
-          "Payment initiated! Please check your phone to enter your M-Pesa PIN.",
+          `Payment initiated for KES ${total.toLocaleString()}! Check your phone to enter your M-Pesa PIN.`,
           true
         );
         form.reset();
+        updateTotal();
       } catch (err) {
         showStatus(`Error: ${err.message}`, false);
       } finally {
@@ -235,6 +314,8 @@
         submitBtn.textContent = "Pay Now";
       }
     });
+
+    updateTotal();
   </script>
 </body>
 </html>
