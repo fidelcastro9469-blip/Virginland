@@ -4,530 +4,334 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Tenant Dashboard | Building Manager</title>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
   <style>
     :root {
-      --primary: #1e40af;
-      --primary-hover: #1d4ed8;
-      --mpesa: #16a34a;
-      --mpesa-hover: #15803d;
-      --bg: #f1f5f9;
-      --surface: #ffffff;
-      --text: #0f172a;
-      --muted: #64748b;
-      --border: #e2e8f0;
-      --danger: #dc2626;
-      --radius: 12px;
-      --shadow: 0 4px 6px -1px rgba(15, 23, 42, 0.08), 0 2px 4px -2px rgba(15, 23, 42, 0.05);
+      --bg: #f3f5f8;
+      --card: #ffffff;
+      --ink: #111827;
+      --muted: #6b7280;
+      --line: #e5e7eb;
+      --green: #16a34a;
+      --blue: #1d4ed8;
     }
-
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-
+    * { box-sizing: border-box; }
     body {
-      font-family: 'Inter', sans-serif;
+      margin: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
       background: var(--bg);
-      color: var(--text);
-      line-height: 1.5;
+      color: var(--ink);
     }
-
-    /* Top Bar */
     .topbar {
-      background: var(--surface);
-      border-bottom: 1px solid var(--border);
-      padding: 1rem 2rem;
+      background: #fff;
+      border-bottom: 1px solid var(--line);
+      padding: 14px 28px;
       display: flex;
       justify-content: space-between;
       align-items: center;
-      flex-wrap: wrap;
-      gap: 1rem;
     }
-
-    .brand {
-      font-weight: 700;
-      font-size: 1.1rem;
-      color: var(--primary);
-      letter-spacing: 0.04em;
-    }
-
-    .user-area {
-      display: flex;
-      align-items: center;
-      gap: 1rem;
-    }
-
-    .user-info { text-align: right; }
-    .user-info .name { font-weight: 600; font-size: 0.95rem; }
-    .user-info .email { font-size: 0.8rem; color: var(--muted); }
-
-    .btn-logout {
-      background: transparent;
-      border: 1px solid var(--border);
-      color: var(--danger);
-      padding: 0.5rem 1rem;
-      border-radius: 8px;
-      font-weight: 600;
-      cursor: pointer;
-      transition: background 0.2s;
-    }
-    .btn-logout:hover { background: #fef2f2; }
-
-    /* Container */
-    .container {
-      max-width: 1150px;
-      margin: 2rem auto;
-      padding: 0 1.25rem;
-    }
-
+    .brand { font-size: 12px; font-weight: 700; letter-spacing: 0.08em; }
+    .user-meta { display: flex; align-items: center; gap: 14px; font-size: 13px; }
+    .container { max-width: 1120px; margin: 28px auto; padding: 0 20px; }
     .header-row {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      flex-wrap: wrap;
-      gap: 1rem;
-      margin-bottom: 1.5rem;
+      gap: 16px;
+      margin-bottom: 20px;
     }
-
-    .header-row h1 { font-size: 1.75rem; font-weight: 700; }
-
+    h2 { margin: 0; font-size: 28px; }
     .btn-pay {
-      background: var(--mpesa);
+      background: var(--green);
       color: #fff;
       border: none;
-      padding: 0.75rem 1.5rem;
       border-radius: 8px;
+      padding: 11px 18px;
       font-weight: 600;
-      font-size: 0.95rem;
       cursor: pointer;
-      box-shadow: var(--shadow);
-      transition: background 0.2s;
     }
-    .btn-pay:hover { background: var(--mpesa-hover); }
-
-    /* Balance Cards */
-    .stats-grid {
+    .btn-outline {
+      background: #fff;
+      color: var(--ink);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 8px 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .grid-3 {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-      gap: 1.25rem;
-      margin-bottom: 2rem;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 16px;
+      margin-bottom: 16px;
     }
-
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 16px;
+      margin-bottom: 16px;
+    }
     .card {
-      background: var(--surface);
-      border-radius: var(--radius);
-      padding: 1.5rem;
-      box-shadow: var(--shadow);
-      border: 1px solid var(--border);
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 20px;
     }
-
-    .stat-card h2 {
-      font-size: 0.85rem;
-      text-transform: uppercase;
-      letter-spacing: 0.05em;
-      color: var(--muted);
-      margin-bottom: 0.5rem;
+    .card.total {
+      background: var(--blue);
+      color: #fff;
+      border-color: var(--blue);
+      max-width: 340px;
     }
-
-    .stat-card .amount {
-      font-size: 1.75rem;
+    .label {
+      font-size: 11px;
       font-weight: 700;
-      color: var(--text);
+      letter-spacing: 0.08em;
+      color: var(--muted);
+      margin-bottom: 8px;
     }
-
-    .stat-card.total {
-      background: var(--primary);
-      color: #fff;
-      border-color: var(--primary);
+    .card.total .label { color: rgba(255, 255, 255, 0.85); }
+    .amount { font-size: 28px; font-weight: 800; margin: 0; }
+    .paybill-box {
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 16px;
+      background: #fafafa;
     }
-    .stat-card.total h2 { color: #bfdbfe; }
-    .stat-card.total .amount { color: #fff; }
-
-    /* Details Grid */
-    .details-grid {
+    .paybill-box h4 { margin: 0 0 8px; }
+    .paybill-box p { margin: 4px 0; font-size: 14px; }
+    .form-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
-      gap: 1.25rem;
-      margin-bottom: 1.5rem;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 12px;
+      margin-top: 12px;
     }
-
-    .section-card h2 {
-      font-size: 1.1rem;
-      font-weight: 600;
-      margin-bottom: 0.75rem;
-      padding-bottom: 0.5rem;
-      border-bottom: 1px solid var(--border);
-    }
-
-    .empty-state {
-      color: var(--muted);
-      font-size: 0.9rem;
-      padding: 0.75rem 0;
-    }
-
-    .status-badge {
-      display: inline-block;
-      background: #dcfce7;
-      color: #166534;
-      font-weight: 600;
-      font-size: 0.85rem;
-      padding: 0.35rem 0.75rem;
-      border-radius: 999px;
-      margin-top: 0.25rem;
-    }
-
-    /* Payment Modal */
-    .modal-overlay {
-      display: none;
-      position: fixed;
-      inset: 0;
-      background: rgba(15, 23, 42, 0.55);
-      align-items: center;
-      justify-content: center;
-      padding: 1rem;
-      z-index: 1000;
-    }
-    .modal-overlay.active { display: flex; }
-
-    .modal {
-      background: var(--surface);
-      border-radius: var(--radius);
-      max-width: 440px;
+    label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 4px; }
+    input, select {
       width: 100%;
-      padding: 1.75rem;
-      box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.15);
-    }
-
-    .modal-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 1.25rem;
-    }
-
-    .close-btn {
-      background: none;
-      border: none;
-      font-size: 1.5rem;
-      cursor: pointer;
-      color: var(--muted);
-    }
-
-    .tab-row {
-      display: flex;
-      gap: 0.5rem;
-      margin-bottom: 1.25rem;
-    }
-
-    .tab-btn {
-      flex: 1;
-      padding: 0.6rem;
-      border: 1px solid var(--border);
-      background: var(--bg);
+      padding: 9px 11px;
+      border: 1px solid var(--line);
       border-radius: 8px;
-      font-weight: 600;
-      cursor: pointer;
+      background: #fff;
     }
-    .tab-btn.active {
-      background: var(--primary);
-      color: #fff;
-      border-color: var(--primary);
-    }
-
-    .form-group { margin-bottom: 1rem; }
-    .form-group label {
-      display: block;
-      font-size: 0.85rem;
-      font-weight: 600;
-      margin-bottom: 0.35rem;
-    }
-    .form-group input, .form-group select {
-      width: 100%;
-      padding: 0.65rem 0.75rem;
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      font-size: 0.95rem;
-    }
-
-    .submit-btn {
-      width: 100%;
-      padding: 0.75rem;
-      border: none;
-      border-radius: 8px;
-      background: var(--mpesa);
-      color: #fff;
-      font-weight: 600;
-      font-size: 0.95rem;
-      cursor: pointer;
-    }
-    .submit-btn.card-btn { background: var(--primary); }
-
-    #paymentMessage {
-      margin-top: 0.75rem;
-      font-size: 0.85rem;
-      text-align: center;
-    }
-
-    table {
-      width: 100%;
-      border-collapse: collapse;
-      font-size: 0.9rem;
-    }
-    th, td {
-      text-align: left;
-      padding: 0.6rem 0.4rem;
-      border-bottom: 1px solid var(--border);
-    }
-    th { color: var(--muted); font-weight: 600; }
+    .muted { color: var(--muted); font-size: 14px; }
+    .row { display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid var(--line); font-size: 14px; }
+    .row:last-child { border-bottom: none; }
+    #statusBanner { margin-top: 14px; font-size: 13px; color: var(--green); font-weight: 600; }
   </style>
 </head>
 <body>
-
-  <!-- Top Navigation -->
   <header class="topbar">
     <div class="brand">BUILDING MANAGER</div>
-    <div class="user-area">
-      <div class="user-info">
-        <div class="name" id="tenantName">Welcome, Tenant</div>
-        <div class="email" id="tenantEmail">loading...</div>
+    <div class="user-meta">
+      <div>
+        <div><strong id="welcomeName">Welcome, Tenant</strong></div>
+        <div id="userEmail" class="muted"></div>
       </div>
-      <button class="btn-logout" id="logoutBtn">Log Out</button>
+      <button type="button" class="btn-outline" id="logoutBtn">Log Out</button>
     </div>
   </header>
 
   <main class="container">
     <div class="header-row">
-      <h1>Tenant Dashboard</h1>
-      <button class="btn-pay" id="openPayModal">Pay Now (M-Pesa / Card)</button>
+      <h2>Tenant Dashboard</h2>
+      <button type="button" class="btn-pay" id="openPaybillBtn">Pay via Paybill</button>
     </div>
 
-    <!-- Balance Cards -->
-    <section class="stats-grid">
-      <div class="card stat-card">
-        <h2>Rent Balance</h2>
-        <div class="amount" id="rentBalance">KES 0</div>
+    <div class="grid-3">
+      <div class="card">
+        <div class="label">RENT BALANCE</div>
+        <p class="amount" id="rentBalance">KES 0</p>
       </div>
-      <div class="card stat-card">
-        <h2>Water Balance</h2>
-        <div class="amount" id="waterBalance">KES 0</div>
+      <div class="card">
+        <div class="label">WATER BALANCE</div>
+        <p class="amount" id="waterBalance">KES 0</p>
       </div>
-      <div class="card stat-card">
-        <h2>Electricity Balance</h2>
-        <div class="amount" id="electricityBalance">KES 0</div>
+      <div class="card">
+        <div class="label">ELECTRICITY BALANCE</div>
+        <p class="amount" id="electricityBalance">KES 0</p>
       </div>
-      <div class="card stat-card total">
-        <h2>Total Balance</h2>
-        <div class="amount" id="totalBalance">KES 0</div>
+    </div>
+
+    <div class="card total" style="margin-bottom: 20px;">
+      <div class="label">TOTAL BALANCE</div>
+      <p class="amount" id="totalBalance">KES 0</p>
+    </div>
+
+    <section class="card" id="paybillSection" style="margin-bottom: 20px;">
+      <h3 style="margin-top: 0;">Pay via Paybill (M-Pesa &amp; Equity)</h3>
+      <div class="grid-2">
+        <div class="paybill-box">
+          <h4>M-Pesa Paybill</h4>
+          <p><strong>Paybill No.:</strong> <span id="mpesaPaybillNo">YOUR_MPESA_PAYBILL</span></p>
+          <p><strong>Account No.:</strong> <span id="mpesaAccountNo">Unit / House No.</span></p>
+          <p class="muted">M-Pesa &rarr; Lipa na M-Pesa &rarr; Pay Bill &rarr; Enter Paybill &amp; Account No.</p>
+          <button type="button" class="btn-outline" onclick="copyField('mpesaPaybillNo', this)">Copy M-Pesa Paybill</button>
+        </div>
+
+        <div class="paybill-box">
+          <h4>Equity Bank / Equitel Paybill</h4>
+          <p><strong>Paybill No.:</strong> <span id="equityPaybillNo">247247</span></p>
+          <p><strong>Account No.:</strong> <span id="equityAccountNo">YOUR_EQUITY_ACCOUNT</span></p>
+          <p class="muted">Equity App / Equitel / M-Pesa Paybill 247247 &rarr; Enter Account No.</p>
+          <button type="button" class="btn-outline" onclick="copyField('equityPaybillNo', this)">Copy Equity Paybill</button>
+          <button type="button" class="btn-outline" onclick="copyField('equityAccountNo', this)">Copy Equity Account</button>
+        </div>
       </div>
+
+      <form id="paybillProofForm">
+        <div class="form-grid">
+          <div>
+            <label for="channel">Paybill Used</label>
+            <select id="channel" required>
+              <option value="MPESA_PAYBILL">M-Pesa Paybill</option>
+              <option value="EQUITY_PAYBILL">Equity Paybill (247247)</option>
+            </select>
+          </div>
+          <div>
+            <label for="category">Bill Type</label>
+            <select id="category" required>
+              <option value="rent">Rent</option>
+              <option value="water">Water</option>
+              <option value="electricity">Electricity</option>
+            </select>
+          </div>
+          <div>
+            <label for="amount">Amount (KES)</label>
+            <input id="amount" type="number" min="1" step="0.01" required placeholder="e.g. 12000" />
+          </div>
+          <div>
+            <label for="reference">Transaction Code</label>
+            <input id="reference" type="text" required placeholder="e.g. SHK91827AB" />
+          </div>
+        </div>
+        <button type="submit" class="btn-pay" style="margin-top: 12px;">Submit Payment Reference</button>
+        <div id="submitMsg" class="muted" style="margin-top: 8px;"></div>
+      </form>
     </section>
 
-    <!-- Records & Bills -->
-    <section class="details-grid">
-      <div class="card section-card">
-        <h2>Payment History</h2>
-        <div id="paymentHistoryContainer" class="empty-state">
-          Your payment records will appear here.
-        </div>
-      </div>
-      <div class="card section-card">
-        <h2>Water Bills</h2>
-        <div id="waterBillsContainer" class="empty-state">
-          Your water bills will appear here.
-        </div>
-      </div>
-      <div class="card section-card">
-        <h2>Electricity Bills</h2>
-        <div id="electricityBillsContainer" class="empty-state">
-          Your electricity bills will appear here.
-        </div>
-      </div>
-    </section>
+    <div class="grid-2">
+      <section class="card">
+        <h3 style="margin-top: 0;">Payment History</h3>
+        <div id="paymentHistoryList" class="muted">Your payment records will appear here.</div>
+      </section>
+      <section class="card">
+        <h3 style="margin-top: 0;">Water Bills</h3>
+        <div id="waterBillsList" class="muted">Your water bills will appear here.</div>
+      </section>
+    </div>
 
-    <!-- Account Info -->
-    <section class="card section-card">
-      <h2>Account Information</h2>
-      <div class="status-badge" id="authStatus">SUCCESS: Tenant account authenticated.</div>
-    </section>
+    <div class="grid-2">
+      <section class="card">
+        <h3 style="margin-top: 0;">Electricity Bills</h3>
+        <div id="electricityBillsList" class="muted">Your electricity bills will appear here.</div>
+      </section>
+      <section class="card">
+        <h3 style="margin-top: 0;">Account Information</h3>
+        <div id="statusBanner">SUCCESS: Tenant account authenticated.</div>
+      </section>
+    </div>
   </main>
 
-  <!-- Payment Modal -->
-  <div class="modal-overlay" id="payModal">
-    <div class="modal">
-      <div class="modal-header">
-        <h3>Make a Payment</h3>
-        <button class="close-btn" id="closePayModal">&times;</button>
-      </div>
-
-      <div class="tab-row">
-        <button class="tab-btn active" id="tabMpesa">M-Pesa</button>
-        <button class="tab-btn" id="tabCard">Debit / Credit Card</button>
-      </div>
-
-      <form id="paymentForm">
-        <div class="form-group">
-          <label for="billType">Bill Type</label>
-          <select id="billType" required>
-            <option value="rent">Rent</option>
-            <option value="water">Water Bill</option>
-            <option value="electricity">Electricity Bill</option>
-          </select>
-        </div>
-
-        <div class="form-group">
-          <label for="payAmount">Amount (KES)</label>
-          <input type="number" id="payAmount" min="1" placeholder="e.g. 5000" required />
-        </div>
-
-        <!-- M-Pesa Fields -->
-        <div id="mpesaFields">
-          <div class="form-group">
-            <label for="mpesaPhone">M-Pesa Phone Number (2547XXXXXXXX)</label>
-            <input type="tel" id="mpesaPhone" placeholder="254712345678" />
-          </div>
-        </div>
-
-        <!-- Card Fields -->
-        <div id="cardFields" style="display:none;">
-          <div class="form-group">
-            <label>Card Payment</label>
-            <p style="font-size:0.85rem; color:#64748b;">
-              You will be securely redirected to complete your debit/credit card payment via Stripe/Paystack.
-            </p>
-          </div>
-        </div>
-
-        <button type="submit" class="submit-btn" id="submitPayBtn">Send M-Pesa STK Push</button>
-        <div id="paymentMessage"></div>
-      </form>
-    </div>
-  </div>
-
-  <!-- Firebase Integration -->
   <script type="module">
     import { auth, db } from "./firebase.js";
     import { onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/11.0.0/firebase-auth.js";
-    import { doc, getDoc } from "https://www.gstatic.com/firebasejs/11.0.0/firebase-firestore.js";
+    import {
+      doc,
+      getDoc,
+      collection,
+      addDoc,
+      query,
+      where,
+      getDocs,
+      serverTimestamp
+    } from "https://www.gstatic.com/firebasejs/11.0.0/firebase-firestore.js";
 
-    let currentMethod = "mpesa";
+    const fmt = (n) => `KES ${Number(n || 0).toLocaleString("en-KE")}`;
+
+    window.copyField = (id, btn) => {
+      const val = document.getElementById(id)?.textContent?.trim();
+      if (!val) return;
+      navigator.clipboard.writeText(val).then(() => {
+        const old = btn.textContent;
+        btn.textContent = "Copied!";
+        setTimeout(() => { btn.textContent = old; }, 1600);
+      });
+    };
+
+    document.getElementById("openPaybillBtn").addEventListener("click", () => {
+      document.getElementById("paybillSection").scrollIntoView({ behavior: "smooth" });
+    });
+
     let currentUser = null;
 
-    // Modal controls
-    const payModal = document.getElementById("payModal");
-    const openPayModal = document.getElementById("openPayModal");
-    const closePayModal = document.getElementById("closePayModal");
-    const tabMpesa = document.getElementById("tabMpesa");
-    const tabCard = document.getElementById("tabCard");
-    const mpesaFields = document.getElementById("mpesaFields");
-    const cardFields = document.getElementById("cardFields");
-    const submitPayBtn = document.getElementById("submitPayBtn");
-    const paymentMessage = document.getElementById("paymentMessage");
-
-    openPayModal.addEventListener("click", () => payModal.classList.add("active"));
-    closePayModal.addEventListener("click", () => payModal.classList.remove("active"));
-
-    tabMpesa.addEventListener("click", () => {
-      currentMethod = "mpesa";
-      tabMpesa.classList.add("active");
-      tabCard.classList.remove("active");
-      mpesaFields.style.display = "block";
-      cardFields.style.display = "none";
-      submitPayBtn.textContent = "Send M-Pesa STK Push";
-      submitPayBtn.classList.remove("card-btn");
-    });
-
-    tabCard.addEventListener("click", () => {
-      currentMethod = "card";
-      tabCard.classList.add("active");
-      tabMpesa.classList.remove("active");
-      mpesaFields.style.display = "none";
-      cardFields.style.display = "block";
-      submitPayBtn.textContent = "Proceed to Card Checkout";
-      submitPayBtn.classList.add("card-btn");
-    });
-
-    // Auth Listener
     onAuthStateChanged(auth, async (user) => {
       if (!user) {
-        window.location.replace("index.html");
+        window.location.href = "index.html";
         return;
       }
-
       currentUser = user;
-      document.getElementById("tenantEmail").textContent = user.email || "";
+      document.getElementById("userEmail").textContent = user.email || "";
 
-      try {
-        const userSnap = await getDoc(doc(db, "users", user.uid));
-        const profileName = userSnap.exists() ? userSnap.data().name : "";
-        document.getElementById("tenantName").textContent =
-          `Welcome, ${profileName || user.displayName || user.email?.split("@")[0] || "Tenant"}`;
-      } catch (err) {
-        console.error("Failed to load user profile:", err);
+      const snap = await getDoc(doc(db, "tenants", user.uid));
+      if (snap.exists()) {
+        const d = snap.data();
+        const rent = Number(d.rentBalance || 0);
+        const water = Number(d.waterBalance || 0);
+        const elec = Number(d.electricityBalance || 0);
+
+        if (d.name) document.getElementById("welcomeName").textContent = `Welcome, ${d.name}`;
+        document.getElementById("rentBalance").textContent = fmt(rent);
+        document.getElementById("waterBalance").textContent = fmt(water);
+        document.getElementById("electricityBalance").textContent = fmt(elec);
+        document.getElementById("totalBalance").textContent = fmt(rent + water + elec);
+        if (d.unit) document.getElementById("mpesaAccountNo").textContent = d.unit;
       }
 
-      await loadTenantData(user.uid);
+      await loadHistory(user.uid);
+    });
+
+    async function loadHistory(uid) {
+      const q = query(collection(db, "paymentSubmissions"), where("tenantId", "==", uid));
+      const snap = await getDocs(q);
+      const historyEl = document.getElementById("paymentHistoryList");
+      if (snap.empty) {
+        historyEl.innerHTML = "Your payment records will appear here.";
+        return;
+      }
+      const items = [];
+      snap.forEach((docSnap) => {
+        const r = docSnap.data();
+        items.push(`<div class="row"><span>${r.channel} (${r.category}) • <code>${r.reference}</code></span><strong>${fmt(r.amount)}</strong></div>`);
+      });
+      historyEl.innerHTML = items.join("");
+    }
+
+    document.getElementById("paybillProofForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (!currentUser) return;
+      const msg = document.getElementById("submitMsg");
+      try {
+        await addDoc(collection(db, "paymentSubmissions"), {
+          tenantId: currentUser.uid,
+          tenantEmail: currentUser.email,
+          channel: document.getElementById("channel").value,
+          category: document.getElementById("category").value,
+          amount: Number(document.getElementById("amount").value),
+          reference: document.getElementById("reference").value.trim().toUpperCase(),
+          status: "pending_verification",
+          createdAt: serverTimestamp()
+        });
+        msg.textContent = "Submitted for landlord verification.";
+        e.target.reset();
+        await loadHistory(currentUser.uid);
+      } catch (err) {
+        msg.textContent = `Error: ${err.message}`;
+      }
     });
 
     document.getElementById("logoutBtn").addEventListener("click", async () => {
       await signOut(auth);
-      window.location.replace("index.html");
-    });
-
-    async function loadTenantData(uid) {
-      try {
-        const tenantSnap = await getDoc(doc(db, "tenants", uid));
-        if (tenantSnap.exists()) {
-          const d = tenantSnap.data();
-          const rent = Number(d.rentBalance || 0);
-          const water = Number(d.waterBalance || 0);
-          const elec = Number(d.electricityBalance || 0);
-          document.getElementById("rentBalance").textContent = `KES ${rent.toLocaleString()}`;
-          document.getElementById("waterBalance").textContent = `KES ${water.toLocaleString()}`;
-          document.getElementById("electricityBalance").textContent = `KES ${elec.toLocaleString()}`;
-          document.getElementById("totalBalance").textContent = `KES ${(rent + water + elec).toLocaleString()}`;
-        }
-      } catch (err) {
-        console.error("Failed to load tenant balances:", err);
-      }
-    }
-
-    // Handle Payment Submission (Connects to your Firebase Cloud Functions)
-    document.getElementById("paymentForm").addEventListener("submit", async (e) => {
-      e.preventDefault();
-      const amount = Number(document.getElementById("payAmount").value);
-      const billType = document.getElementById("billType").value;
-      const phone = document.getElementById("mpesaPhone").value.trim();
-
-      paymentMessage.style.color = "#1e40af";
-      paymentMessage.textContent = "Processing...";
-
-      try {
-        if (currentMethod === "mpesa") {
-          if (!/^254\d{9}$/.test(phone)) {
-            throw new Error("Enter a valid phone number in format 2547XXXXXXXX.");
-          }
-          const res = await fetch("https://YOUR_REGION-YOUR_PROJECT.cloudfunctions.net/mpesaStkPush", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ uid: currentUser.uid, phone, amount, billType })
-          });
-          if (!res.ok) throw new Error("Failed to initiate M-Pesa prompt.");
-          paymentMessage.style.color = "#16a34a";
-          paymentMessage.textContent = "STK Push sent! Check your phone to enter your M-Pesa PIN.";
-        } else {
-          const res = await fetch("https://YOUR_REGION-YOUR_PROJECT.cloudfunctions.net/createCardCheckout", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ uid: currentUser.uid, email: currentUser.email, amount, billType })
-          });
-          const data = await res.json();
-          if (data.checkoutUrl) {
-            window.location.href = data.checkoutUrl;
-          } else {
-            throw new Error("Could not start card checkout.");
-          }
-        }
-      } catch (err) {
-        paymentMessage.style.color = "#dc2626";
-        paymentMessage.textContent = err.message;
-      }
+      window.location.href = "index.html";
     });
   </script>
 </body>
