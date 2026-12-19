@@ -82,6 +82,14 @@ button{
   padding:23px;
   border-radius:12px;
 }
+.card.clickable{
+  cursor:pointer;
+  transition:border-color .15s ease,transform .15s ease;
+}
+.card.clickable:hover{
+  border-color:var(--gold);
+  transform:translateY(-1px);
+}
 .card p{color:var(--muted);font-size:13px}
 .card h2{
   color:var(--gold);
@@ -180,19 +188,19 @@ th{background:#121212;color:var(--gold)}
 
 <div id="overview" class="section active">
   <div class="stats">
-    <div class="card">
+    <div class="card clickable" onclick="jumpToSection('landlords')">
       <p>Total Landlords</p>
       <h2 id="landlordCount">—</h2>
     </div>
-    <div class="card">
+    <div class="card clickable" onclick="jumpToSection('buildings')">
       <p>Total Buildings</p>
       <h2 id="buildingCount">—</h2>
     </div>
-    <div class="card">
+    <div class="card clickable" onclick="jumpToSection('tenants')">
       <p>Total Tenants</p>
       <h2 id="tenantCount">—</h2>
     </div>
-    <div class="card">
+    <div class="card clickable" onclick="jumpToSection('payments')">
       <p>Rent Payments</p>
       <h2 id="paymentCount">—</h2>
     </div>
@@ -206,28 +214,91 @@ th{background:#121212;color:var(--gold)}
 
   <div class="content">
     <h2>Platform Management</h2>
-    <p>Use the navigation menu to access landlord, building, tenant and payment management.</p>
+    <p>Use the navigation menu or click a summary card to access landlord, building, tenant, payment, and settings management.</p>
   </div>
 </div>
 
 <div id="landlords" class="section">
   <div class="content">
     <h2>Landlord Management</h2>
-    <p>View and manage landlord accounts. Account creation and approval will be added after security configuration.</p>
+    <p>View and manage landlord accounts synced from Firestore <code>users</code>.</p>
+
+    <div class="toolbar">
+      <input id="landlordSearch" type="search" placeholder="Search name, email, phone, role, ID...">
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Name</th>
+            <th>Email</th>
+            <th>Phone</th>
+            <th>Role</th>
+            <th>User ID</th>
+          </tr>
+        </thead>
+        <tbody id="landlordsBody">
+          <tr><td colspan="5">Waiting for authentication...</td></tr>
+        </tbody>
+      </table>
+    </div>
   </div>
 </div>
 
 <div id="buildings" class="section">
   <div class="content">
     <h2>Building Management</h2>
-    <p>Manage properties and rental buildings.</p>
+    <p>Manage properties and rental buildings synced from Firestore <code>buildings</code>.</p>
+
+    <div class="toolbar">
+      <input id="buildingSearch" type="search" placeholder="Search building name, location, landlord, ID...">
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Name</th>
+            <th>Location</th>
+            <th>Landlord</th>
+            <th>Units</th>
+            <th>ID</th>
+          </tr>
+        </thead>
+        <tbody id="buildingsBody">
+          <tr><td colspan="5">Waiting for authentication...</td></tr>
+        </tbody>
+      </table>
+    </div>
   </div>
 </div>
 
 <div id="tenants" class="section">
   <div class="content">
     <h2>Tenant Management</h2>
-    <p>View and manage tenant accounts.</p>
+    <p>View and manage tenant accounts synced from Firestore <code>users</code>.</p>
+
+    <div class="toolbar">
+      <input id="tenantSearch" type="search" placeholder="Search name, email, phone, unit, ID...">
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Name</th>
+            <th>Email</th>
+            <th>Phone</th>
+            <th>Unit</th>
+            <th>User ID</th>
+          </tr>
+        </thead>
+        <tbody id="tenantsBody">
+          <tr><td colspan="5">Waiting for authentication...</td></tr>
+        </tbody>
+      </table>
+    </div>
   </div>
 </div>
 
@@ -272,6 +343,20 @@ th{background:#121212;color:var(--gold)}
   <div class="content">
     <h2>System Settings</h2>
     <p>Account security and platform configuration.</p>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Setting</th>
+            <th>Value</th>
+          </tr>
+        </thead>
+        <tbody id="settingsBody">
+          <tr><td>Status</td><td>Waiting for authentication...</td></tr>
+        </tbody>
+      </table>
+    </div>
   </div>
 </div>
 
@@ -290,7 +375,12 @@ function openSection(id,link){
     a.classList.remove('active');
   });
 
-  link.classList.add('active');
+  if(link) link.classList.add('active');
+}
+
+function jumpToSection(id){
+  const link = document.querySelector(`.sidebar nav a[onclick*="'${id}'"]`);
+  openSection(id, link || document.querySelector('.sidebar nav a'));
 }
 </script>
 
@@ -312,7 +402,19 @@ const paymentSearch=document.getElementById("paymentSearch");
 const paymentStatusFilter=document.getElementById("paymentStatusFilter");
 const paidTotalEl=document.getElementById("paidTotal");
 
+const landlordsBody=document.getElementById("landlordsBody");
+const buildingsBody=document.getElementById("buildingsBody");
+const tenantsBody=document.getElementById("tenantsBody");
+const settingsBody=document.getElementById("settingsBody");
+
+const landlordSearch=document.getElementById("landlordSearch");
+const buildingSearch=document.getElementById("buildingSearch");
+const tenantSearch=document.getElementById("tenantSearch");
+
 let paymentRows=[];
+let landlordRows=[];
+let tenantRows=[];
+let buildingRows=[];
 let unsubscribePayments=null;
 
 function escapeHtml(value){
@@ -327,6 +429,74 @@ function formatDate(value){
   if(!value) return "—";
   const date=typeof value?.toDate==="function" ? value.toDate() : new Date(value);
   return Number.isNaN(date.getTime()) ? String(value) : date.toLocaleString();
+}
+
+function renderUsersTable(tbody,rows,searchInput,extraColFn,emptyMsg){
+  const q=(searchInput?.value||"").trim().toLowerCase();
+  const filtered=rows.filter(row=>{
+    const haystack=[
+      row.id,
+      row.name,
+      row.fullName,
+      row.displayName,
+      row.email,
+      row.phone,
+      row.role,
+      row.unit,
+      row.unitNumber
+    ].join(" ").toLowerCase();
+    return !q || haystack.includes(q);
+  });
+
+  if(!filtered.length){
+    tbody.innerHTML=`<tr><td colspan="5">${escapeHtml(emptyMsg)}</td></tr>`;
+    return;
+  }
+
+  tbody.innerHTML=filtered.map(row=>{
+    const name=row.name || row.fullName || row.displayName || "—";
+    return `
+      <tr>
+        <td>${escapeHtml(name)}</td>
+        <td>${escapeHtml(row.email || "—")}</td>
+        <td>${escapeHtml(row.phone || "—")}</td>
+        <td>${escapeHtml(extraColFn(row))}</td>
+        <td>${escapeHtml(row.id)}</td>
+      </tr>
+    `;
+  }).join("");
+}
+
+function renderBuildings(){
+  const q=(buildingSearch?.value||"").trim().toLowerCase();
+  const filtered=buildingRows.filter(row=>{
+    const haystack=[
+      row.id,
+      row.name,
+      row.title,
+      row.location,
+      row.address,
+      row.landlordId,
+      row.landlordEmail,
+      row.ownerName
+    ].join(" ").toLowerCase();
+    return !q || haystack.includes(q);
+  });
+
+  if(!filtered.length){
+    buildingsBody.innerHTML=`<tr><td colspan="5">No buildings found.</td></tr>`;
+    return;
+  }
+
+  buildingsBody.innerHTML=filtered.map(row=>`
+    <tr>
+      <td>${escapeHtml(row.name || row.title || "—")}</td>
+      <td>${escapeHtml(row.location || row.address || "—")}</td>
+      <td>${escapeHtml(row.ownerName || row.landlordEmail || row.landlordId || "—")}</td>
+      <td>${escapeHtml(row.unitsCount ?? row.totalUnits ?? "—")}</td>
+      <td>${escapeHtml(row.id)}</td>
+    </tr>
+  `).join("");
 }
 
 function renderPayments(){
@@ -380,6 +550,9 @@ function renderPayments(){
 
 paymentSearch.addEventListener("input",renderPayments);
 paymentStatusFilter.addEventListener("change",renderPayments);
+landlordSearch.addEventListener("input",()=>renderUsersTable(landlordsBody,landlordRows,landlordSearch,r=>r.role||"landlord","No landlords found."));
+tenantSearch.addEventListener("input",()=>renderUsersTable(tenantsBody,tenantRows,tenantSearch,r=>r.unit||r.unitNumber||"—","No tenants found."));
+buildingSearch.addEventListener("input",renderBuildings);
 
 onAuthStateChanged(auth,async(user)=>{
   if(unsubscribePayments){
@@ -408,20 +581,34 @@ onAuthStateChanged(auth,async(user)=>{
 
     const users=await getDocs(collection(db,"users"));
 
-    let landlords=0;
-    let tenants=0;
+    landlordRows=[];
+    tenantRows=[];
 
     users.forEach(item=>{
-      const role=String(item.data().role||"").toLowerCase();
-      if(role==="landlord") landlords++;
-      if(role==="tenant") tenants++;
+      const data={id:item.id,...item.data()};
+      const role=String(data.role||"").toLowerCase();
+      if(role==="landlord") landlordRows.push(data);
+      if(role==="tenant") tenantRows.push(data);
     });
 
-    document.getElementById("landlordCount").textContent=landlords;
-    document.getElementById("tenantCount").textContent=tenants;
+    document.getElementById("landlordCount").textContent=landlordRows.length;
+    document.getElementById("tenantCount").textContent=tenantRows.length;
+    renderUsersTable(landlordsBody,landlordRows,landlordSearch,r=>r.role||"landlord","No landlords found.");
+    renderUsersTable(tenantsBody,tenantRows,tenantSearch,r=>r.unit||r.unitNumber||"—","No tenants found.");
 
     const buildings=await getDocs(collection(db,"buildings"));
-    document.getElementById("buildingCount").textContent=buildings.size;
+    buildingRows=buildings.docs.map(d=>({id:d.id,...d.data()}));
+    document.getElementById("buildingCount").textContent=buildingRows.length;
+    renderBuildings();
+
+    const adminData=profile.data();
+    settingsBody.innerHTML=`
+      <tr><td>Admin UID</td><td>${escapeHtml(user.uid)}</td></tr>
+      <tr><td>Email</td><td>${escapeHtml(user.email || "—")}</td></tr>
+      <tr><td>Role</td><td>${escapeHtml(adminData.role || "—")}</td></tr>
+      <tr><td>Administrator Since</td><td>${escapeHtml(formatDate(adminData.administrator))}</td></tr>
+      <tr><td>Firestore Database</td><td>(default) — africa-south1</td></tr>
+    `;
 
     const paymentsQuery=query(collection(db,"rentPayments"),orderBy("createdAt","desc"));
     unsubscribePayments=onSnapshot(paymentsQuery,(snap)=>{
