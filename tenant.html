@@ -3,335 +3,237 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Tenant Dashboard | Building Manager</title>
+  <title>Tenant Dashboard - Paybill Payment</title>
   <style>
-    :root {
-      --bg: #f3f5f8;
-      --card: #ffffff;
-      --ink: #111827;
-      --muted: #6b7280;
-      --line: #e5e7eb;
-      --green: #16a34a;
-      --blue: #1d4ed8;
-    }
-    * { box-sizing: border-box; }
-    body {
+    * {
+      box-sizing: border-box;
       margin: 0;
-      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
-      background: var(--bg);
-      color: var(--ink);
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
     }
-    .topbar {
-      background: #fff;
-      border-bottom: 1px solid var(--line);
-      padding: 14px 28px;
+
+    body {
+      background-color: #f4f6f8;
       display: flex;
-      justify-content: space-between;
+      justify-content: center;
       align-items: center;
-    }
-    .brand { font-size: 12px; font-weight: 700; letter-spacing: 0.08em; }
-    .user-meta { display: flex; align-items: center; gap: 14px; font-size: 13px; }
-    .container { max-width: 1120px; margin: 28px auto; padding: 0 20px; }
-    .header-row {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 16px;
-      margin-bottom: 20px;
-    }
-    h2 { margin: 0; font-size: 28px; }
-    .btn-pay {
-      background: var(--green);
-      color: #fff;
-      border: none;
-      border-radius: 8px;
-      padding: 11px 18px;
-      font-weight: 600;
-      cursor: pointer;
-    }
-    .btn-outline {
-      background: #fff;
-      color: var(--ink);
-      border: 1px solid var(--line);
-      border-radius: 8px;
-      padding: 8px 12px;
-      font-weight: 600;
-      cursor: pointer;
-    }
-    .grid-3 {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
-      gap: 16px;
-      margin-bottom: 16px;
-    }
-    .grid-2 {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-      gap: 16px;
-      margin-bottom: 16px;
-    }
-    .card {
-      background: var(--card);
-      border: 1px solid var(--line);
-      border-radius: 14px;
+      min-height: 100vh;
       padding: 20px;
     }
-    .card.total {
-      background: var(--blue);
-      color: #fff;
-      border-color: var(--blue);
-      max-width: 340px;
-    }
-    .label {
-      font-size: 11px;
-      font-weight: 700;
-      letter-spacing: 0.08em;
-      color: var(--muted);
-      margin-bottom: 8px;
-    }
-    .card.total .label { color: rgba(255, 255, 255, 0.85); }
-    .amount { font-size: 28px; font-weight: 800; margin: 0; }
-    .paybill-box {
-      border: 1px solid var(--line);
-      border-radius: 12px;
-      padding: 16px;
-      background: #fafafa;
-    }
-    .paybill-box h4 { margin: 0 0 8px; }
-    .paybill-box p { margin: 4px 0; font-size: 14px; }
-    .form-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-      gap: 12px;
-      margin-top: 12px;
-    }
-    label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 4px; }
-    input, select {
+
+    .card {
+      background: #ffffff;
       width: 100%;
-      padding: 9px 11px;
-      border: 1px solid var(--line);
-      border-radius: 8px;
-      background: #fff;
+      max-width: 440px;
+      padding: 28px;
+      border-radius: 12px;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08);
     }
-    .muted { color: var(--muted); font-size: 14px; }
-    .row { display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid var(--line); font-size: 14px; }
-    .row:last-child { border-bottom: none; }
-    #statusBanner { margin-top: 14px; font-size: 13px; color: var(--green); font-weight: 600; }
+
+    h1 {
+      font-size: 1.4rem;
+      color: #1f2937;
+      margin-bottom: 6px;
+    }
+
+    p.subtitle {
+      font-size: 0.9rem;
+      color: #6b7280;
+      margin-bottom: 22px;
+    }
+
+    .form-group {
+      margin-bottom: 16px;
+    }
+
+    label {
+      display: block;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: #374151;
+      margin-bottom: 6px;
+    }
+
+    input {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid #d1d5db;
+      border-radius: 8px;
+      font-size: 0.95rem;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    input:focus {
+      border-color: #16a34a;
+    }
+
+    button {
+      width: 100%;
+      padding: 12px;
+      background-color: #16a34a;
+      color: #ffffff;
+      border: none;
+      border-radius: 8px;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background-color 0.2s;
+      margin-top: 8px;
+    }
+
+    button:hover {
+      background-color: #15803d;
+    }
+
+    button:disabled {
+      background-color: #9ca3af;
+      cursor: not-allowed;
+    }
+
+    #statusMessage {
+      margin-top: 16px;
+      padding: 12px;
+      border-radius: 8px;
+      font-size: 0.9rem;
+      display: none;
+    }
+
+    .status-success {
+      background-color: #dcfce7;
+      color: #166534;
+      border: 1px solid #bbf7d0;
+    }
+
+    .status-error {
+      background-color: #fee2e2;
+      color: #991b1b;
+      border: 1px solid #fecaca;
+    }
   </style>
 </head>
 <body>
-  <header class="topbar">
-    <div class="brand">BUILDING MANAGER</div>
-    <div class="user-meta">
-      <div>
-        <div><strong id="welcomeName">Welcome, Tenant</strong></div>
-        <div id="userEmail" class="muted"></div>
-      </div>
-      <button type="button" class="btn-outline" id="logoutBtn">Log Out</button>
-    </div>
-  </header>
+  <div class="card">
+    <h1>Tenant Rent Payment</h1>
+    <p class="subtitle">Pay securely via M-Pesa Paybill</p>
 
-  <main class="container">
-    <div class="header-row">
-      <h2>Tenant Dashboard</h2>
-      <button type="button" class="btn-pay" id="openPaybillBtn">Pay via Paybill</button>
-    </div>
-
-    <div class="grid-3">
-      <div class="card">
-        <div class="label">RENT BALANCE</div>
-        <p class="amount" id="rentBalance">KES 0</p>
-      </div>
-      <div class="card">
-        <div class="label">WATER BALANCE</div>
-        <p class="amount" id="waterBalance">KES 0</p>
-      </div>
-      <div class="card">
-        <div class="label">ELECTRICITY BALANCE</div>
-        <p class="amount" id="electricityBalance">KES 0</p>
-      </div>
-    </div>
-
-    <div class="card total" style="margin-bottom: 20px;">
-      <div class="label">TOTAL BALANCE</div>
-      <p class="amount" id="totalBalance">KES 0</p>
-    </div>
-
-    <section class="card" id="paybillSection" style="margin-bottom: 20px;">
-      <h3 style="margin-top: 0;">Pay via Paybill (M-Pesa &amp; Equity)</h3>
-      <div class="grid-2">
-        <div class="paybill-box">
-          <h4>M-Pesa Paybill</h4>
-          <p><strong>Paybill No.:</strong> <span id="mpesaPaybillNo">YOUR_MPESA_PAYBILL</span></p>
-          <p><strong>Account No.:</strong> <span id="mpesaAccountNo">Unit / House No.</span></p>
-          <p class="muted">M-Pesa &rarr; Lipa na M-Pesa &rarr; Pay Bill &rarr; Enter Paybill &amp; Account No.</p>
-          <button type="button" class="btn-outline" onclick="copyField('mpesaPaybillNo', this)">Copy M-Pesa Paybill</button>
-        </div>
-
-        <div class="paybill-box">
-          <h4>Equity Bank / Equitel Paybill</h4>
-          <p><strong>Paybill No.:</strong> <span id="equityPaybillNo">247247</span></p>
-          <p><strong>Account No.:</strong> <span id="equityAccountNo">YOUR_EQUITY_ACCOUNT</span></p>
-          <p class="muted">Equity App / Equitel / M-Pesa Paybill 247247 &rarr; Enter Account No.</p>
-          <button type="button" class="btn-outline" onclick="copyField('equityPaybillNo', this)">Copy Equity Paybill</button>
-          <button type="button" class="btn-outline" onclick="copyField('equityAccountNo', this)">Copy Equity Account</button>
-        </div>
+    <form id="paybillForm">
+      <div class="form-group">
+        <label for="phone">M-Pesa Phone Number</label>
+        <input
+          type="tel"
+          id="phone"
+          placeholder="254712345678"
+          pattern="254[0-9]{9}"
+          required
+        />
       </div>
 
-      <form id="paybillProofForm">
-        <div class="form-grid">
-          <div>
-            <label for="channel">Paybill Used</label>
-            <select id="channel" required>
-              <option value="MPESA_PAYBILL">M-Pesa Paybill</option>
-              <option value="EQUITY_PAYBILL">Equity Paybill (247247)</option>
-            </select>
-          </div>
-          <div>
-            <label for="category">Bill Type</label>
-            <select id="category" required>
-              <option value="rent">Rent</option>
-              <option value="water">Water</option>
-              <option value="electricity">Electricity</option>
-            </select>
-          </div>
-          <div>
-            <label for="amount">Amount (KES)</label>
-            <input id="amount" type="number" min="1" step="0.01" required placeholder="e.g. 12000" />
-          </div>
-          <div>
-            <label for="reference">Transaction Code</label>
-            <input id="reference" type="text" required placeholder="e.g. SHK91827AB" />
-          </div>
-        </div>
-        <button type="submit" class="btn-pay" style="margin-top: 12px;">Submit Payment Reference</button>
-        <div id="submitMsg" class="muted" style="margin-top: 8px;"></div>
-      </form>
-    </section>
+      <div class="form-group">
+        <label for="paybill">Paybill Business Number</label>
+        <input
+          type="text"
+          id="paybill"
+          placeholder="e.g. 247247"
+          required
+        />
+      </div>
 
-    <div class="grid-2">
-      <section class="card">
-        <h3 style="margin-top: 0;">Payment History</h3>
-        <div id="paymentHistoryList" class="muted">Your payment records will appear here.</div>
-      </section>
-      <section class="card">
-        <h3 style="margin-top: 0;">Water Bills</h3>
-        <div id="waterBillsList" class="muted">Your water bills will appear here.</div>
-      </section>
-    </div>
+      <div class="form-group">
+        <label for="account">Account Number (House / Unit)</label>
+        <input
+          type="text"
+          id="account"
+          placeholder="e.g. House A4"
+          required
+        />
+      </div>
 
-    <div class="grid-2">
-      <section class="card">
-        <h3 style="margin-top: 0;">Electricity Bills</h3>
-        <div id="electricityBillsList" class="muted">Your electricity bills will appear here.</div>
-      </section>
-      <section class="card">
-        <h3 style="margin-top: 0;">Account Information</h3>
-        <div id="statusBanner">SUCCESS: Tenant account authenticated.</div>
-      </section>
-    </div>
-  </main>
+      <div class="form-group">
+        <label for="amount">Amount (KES)</label>
+        <input
+          type="number"
+          id="amount"
+          min="1"
+          placeholder="e.g. 15000"
+          required
+        />
+      </div>
 
-  <script type="module">
-    import { auth, db } from "./firebase.js";
-    import { onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/11.0.0/firebase-auth.js";
-    import {
-      doc,
-      getDoc,
-      collection,
-      addDoc,
-      query,
-      where,
-      getDocs,
-      serverTimestamp
-    } from "https://www.gstatic.com/firebasejs/11.0.0/firebase-firestore.js";
+      <div class="form-group">
+        <label for="description">Description (Optional)</label>
+        <input
+          type="text"
+          id="description"
+          placeholder="e.g. December Rent"
+        />
+      </div>
 
-    const fmt = (n) => `KES ${Number(n || 0).toLocaleString("en-KE")}`;
+      <button type="submit" id="submitBtn">Pay Now</button>
+    </form>
 
-    window.copyField = (id, btn) => {
-      const val = document.getElementById(id)?.textContent?.trim();
-      if (!val) return;
-      navigator.clipboard.writeText(val).then(() => {
-        const old = btn.textContent;
-        btn.textContent = "Copied!";
-        setTimeout(() => { btn.textContent = old; }, 1600);
-      });
-    };
+    <div id="statusMessage"></div>
+  </div>
 
-    document.getElementById("openPaybillBtn").addEventListener("click", () => {
-      document.getElementById("paybillSection").scrollIntoView({ behavior: "smooth" });
-    });
+  <script>
+    const SUPABASE_FUNCTION_URL =
+      "https://qmtzdavlcxwktzygusxf.supabase.co/functions/v1/mpesa-sdk";
+    const SUPABASE_ANON_KEY = "YOUR_SUPABASE_PUBLISHABLE_KEY";
 
-    let currentUser = null;
+    const form = document.getElementById("paybillForm");
+    const submitBtn = document.getElementById("submitBtn");
+    const statusMessage = document.getElementById("statusMessage");
 
-    onAuthStateChanged(auth, async (user) => {
-      if (!user) {
-        window.location.href = "index.html";
-        return;
-      }
-      currentUser = user;
-      document.getElementById("userEmail").textContent = user.email || "";
-
-      const snap = await getDoc(doc(db, "tenants", user.uid));
-      if (snap.exists()) {
-        const d = snap.data();
-        const rent = Number(d.rentBalance || 0);
-        const water = Number(d.waterBalance || 0);
-        const elec = Number(d.electricityBalance || 0);
-
-        if (d.name) document.getElementById("welcomeName").textContent = `Welcome, ${d.name}`;
-        document.getElementById("rentBalance").textContent = fmt(rent);
-        document.getElementById("waterBalance").textContent = fmt(water);
-        document.getElementById("electricityBalance").textContent = fmt(elec);
-        document.getElementById("totalBalance").textContent = fmt(rent + water + elec);
-        if (d.unit) document.getElementById("mpesaAccountNo").textContent = d.unit;
-      }
-
-      await loadHistory(user.uid);
-    });
-
-    async function loadHistory(uid) {
-      const q = query(collection(db, "paymentSubmissions"), where("tenantId", "==", uid));
-      const snap = await getDocs(q);
-      const historyEl = document.getElementById("paymentHistoryList");
-      if (snap.empty) {
-        historyEl.innerHTML = "Your payment records will appear here.";
-        return;
-      }
-      const items = [];
-      snap.forEach((docSnap) => {
-        const r = docSnap.data();
-        items.push(`<div class="row"><span>${r.channel} (${r.category}) • <code>${r.reference}</code></span><strong>${fmt(r.amount)}</strong></div>`);
-      });
-      historyEl.innerHTML = items.join("");
+    function showStatus(message, isSuccess) {
+      statusMessage.textContent = message;
+      statusMessage.className = isSuccess ? "status-success" : "status-error";
+      statusMessage.style.display = "block";
     }
 
-    document.getElementById("paybillProofForm").addEventListener("submit", async (e) => {
+    form.addEventListener("submit", async (e) => {
       e.preventDefault();
-      if (!currentUser) return;
-      const msg = document.getElementById("submitMsg");
-      try {
-        await addDoc(collection(db, "paymentSubmissions"), {
-          tenantId: currentUser.uid,
-          tenantEmail: currentUser.email,
-          channel: document.getElementById("channel").value,
-          category: document.getElementById("category").value,
-          amount: Number(document.getElementById("amount").value),
-          reference: document.getElementById("reference").value.trim().toUpperCase(),
-          status: "pending_verification",
-          createdAt: serverTimestamp()
-        });
-        msg.textContent = "Submitted for landlord verification.";
-        e.target.reset();
-        await loadHistory(currentUser.uid);
-      } catch (err) {
-        msg.textContent = `Error: ${err.message}`;
-      }
-    });
 
-    document.getElementById("logoutBtn").addEventListener("click", async () => {
-      await signOut(auth);
-      window.location.href = "index.html";
+      submitBtn.disabled = true;
+      submitBtn.textContent = "Processing...";
+      statusMessage.style.display = "none";
+
+      const payload = {
+        phone: document.getElementById("phone").value.trim(),
+        paybillNumber: document.getElementById("paybill").value.trim(),
+        accountNumber: document.getElementById("account").value.trim(),
+        amount: Number(document.getElementById("amount").value),
+        description:
+          document.getElementById("description").value.trim() || "Rent Payment",
+      };
+
+      try {
+        const response = await fetch(SUPABASE_FUNCTION_URL, {
+          method: "POST",
+          headers: {
+            Authorization: `Bearer ${SUPABASE_ANON_KEY}`,
+            apikey: SUPABASE_ANON_KEY,
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify(payload),
+        });
+
+        const data = await response.json();
+
+        if (!response.ok) {
+          throw new Error(data.error || data.message || "Payment request failed.");
+        }
+
+        showStatus(
+          "Payment initiated! Please check your phone to enter your M-Pesa PIN.",
+          true
+        );
+        form.reset();
+      } catch (err) {
+        showStatus(`Error: ${err.message}`, false);
+      } finally {
+        submitBtn.disabled = false;
+        submitBtn.textContent = "Pay Now";
+      }
     });
   </script>
 </body>
