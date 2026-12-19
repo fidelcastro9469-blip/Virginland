@@ -5,124 +5,22 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Tenant Dashboard - Paybill Payment</title>
   <style>
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-    }
-
-    body {
-      background-color: #f4f6f8;
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      min-height: 100vh;
-      padding: 20px;
-    }
-
-    .card {
-      background: #ffffff;
-      width: 100%;
-      max-width: 460px;
-      padding: 28px;
-      border-radius: 12px;
-      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08);
-    }
-
-    h1 {
-      font-size: 1.4rem;
-      color: #1f2937;
-      margin-bottom: 6px;
-    }
-
-    p.subtitle {
-      font-size: 0.9rem;
-      color: #6b7280;
-      margin-bottom: 22px;
-    }
-
-    .form-group {
-      margin-bottom: 14px;
-    }
-
-    label {
-      display: block;
-      font-size: 0.85rem;
-      font-weight: 600;
-      color: #374151;
-      margin-bottom: 6px;
-    }
-
-    input {
-      width: 100%;
-      padding: 10px 12px;
-      border: 1px solid #d1d5db;
-      border-radius: 8px;
-      font-size: 0.95rem;
-      outline: none;
-      transition: border-color 0.2s;
-    }
-
-    input:focus {
-      border-color: #16a34a;
-    }
-
-    .total-box {
-      background-color: #f9fafb;
-      border: 1px solid #e5e7eb;
-      border-radius: 8px;
-      padding: 12px;
-      margin: 16px 0;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      font-weight: 700;
-      color: #111827;
-    }
-
-    button {
-      width: 100%;
-      padding: 12px;
-      background-color: #16a34a;
-      color: #ffffff;
-      border: none;
-      border-radius: 8px;
-      font-size: 1rem;
-      font-weight: 600;
-      cursor: pointer;
-      transition: background-color 0.2s;
-    }
-
-    button:hover {
-      background-color: #15803d;
-    }
-
-    button:disabled {
-      background-color: #9ca3af;
-      cursor: not-allowed;
-    }
-
-    #statusMessage {
-      margin-top: 16px;
-      padding: 12px;
-      border-radius: 8px;
-      font-size: 0.9rem;
-      display: none;
-      white-space: pre-wrap;
-    }
-
-    .status-success {
-      background-color: #dcfce7;
-      color: #166534;
-      border: 1px solid #bbf7d0;
-    }
-
-    .status-error {
-      background-color: #fee2e2;
-      color: #991b1b;
-      border: 1px solid #fecaca;
-    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { background-color: #f4f6f8; display: flex; justify-content: center; align-items: center; min-height: 100vh; padding: 20px; }
+    .card { background: #ffffff; width: 100%; max-width: 460px; padding: 28px; border-radius: 12px; box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08); }
+    h1 { font-size: 1.4rem; color: #1f2937; margin-bottom: 6px; }
+    p.subtitle { font-size: 0.9rem; color: #6b7280; margin-bottom: 22px; }
+    .form-group { margin-bottom: 14px; }
+    label { display: block; font-size: 0.85rem; font-weight: 600; color: #374151; margin-bottom: 6px; }
+    input { width: 100%; padding: 10px 12px; border: 1px solid #d1d5db; border-radius: 8px; font-size: 0.95rem; outline: none; transition: border-color 0.2s; }
+    input:focus { border-color: #16a34a; }
+    .total-box { background-color: #f9fafb; border: 1px solid #e5e7eb; border-radius: 8px; padding: 12px; margin: 16px 0; display: flex; justify-content: space-between; align-items: center; font-weight: 700; color: #111827; }
+    button { width: 100%; padding: 12px; background-color: #16a34a; color: #ffffff; border: none; border-radius: 8px; font-size: 1rem; font-weight: 600; cursor: pointer; transition: background-color 0.2s; }
+    button:hover { background-color: #15803d; }
+    button:disabled { background-color: #9ca3af; cursor: not-allowed; }
+    #statusMessage { margin-top: 16px; padding: 12px; border-radius: 8px; font-size: 0.9rem; display: none; white-space: pre-wrap; }
+    .status-success { background-color: #dcfce7; color: #166534; border: 1px solid #bbf7d0; }
+    .status-error { background-color: #fee2e2; color: #991b1b; border: 1px solid #fecaca; }
   </style>
 </head>
 <body>
@@ -133,88 +31,36 @@
     <form id="paybillForm">
       <div class="form-group">
         <label for="phone">M-Pesa Phone Number</label>
-        <input
-          type="tel"
-          id="phone"
-          placeholder="254712345678"
-          pattern="254[0-9]{9}"
-          required
-        />
+        <input type="tel" id="phone" placeholder="254712345678" pattern="254[0-9]{9}" required />
       </div>
-
       <div class="form-group">
         <label for="paybill">Paybill Business Number</label>
-        <input
-          type="text"
-          id="paybill"
-          placeholder="e.g. 247247"
-          required
-        />
+        <input type="text" id="paybill" placeholder="e.g. 247247" required />
       </div>
-
       <div class="form-group">
         <label for="account">Account Number (House / Unit)</label>
-        <input
-          type="text"
-          id="account"
-          placeholder="e.g. House A4"
-          required
-        />
+        <input type="text" id="account" placeholder="e.g. House A4" required />
       </div>
-
       <div class="form-group">
         <label for="rent">Rent (KES)</label>
-        <input
-          type="number"
-          id="rent"
-          class="bill-input"
-          min="0"
-          step="1"
-          value="0"
-          required
-        />
+        <input type="number" id="rent" class="bill-input" min="0" step="1" value="0" required />
       </div>
-
       <div class="form-group">
         <label for="water">Water Bill (KES)</label>
-        <input
-          type="number"
-          id="water"
-          class="bill-input"
-          min="0"
-          step="1"
-          value="0"
-          required
-        />
+        <input type="number" id="water" class="bill-input" min="0" step="1" value="0" required />
       </div>
-
       <div class="form-group">
         <label for="electricity">Electricity Bill (KES)</label>
-        <input
-          type="number"
-          id="electricity"
-          class="bill-input"
-          min="0"
-          step="1"
-          value="0"
-          required
-        />
+        <input type="number" id="electricity" class="bill-input" min="0" step="1" value="0" required />
       </div>
-
       <div class="form-group">
         <label for="description">Description (Optional)</label>
-        <input
-          type="text"
-          id="description"
-          placeholder="e.g. December Rent, Water &amp; Electricity"
-        />
+        <input type="text" id="description" placeholder="e.g. December Rent, Water &amp; Electricity" />
       </div>
-
       <div class="total-box">
         <span>Total Amount</span>
         <span id="totalDisplay">KES 0</span>
       </div>
-
       <button type="submit" id="submitBtn">Pay Now</button>
     </form>
 
@@ -224,8 +70,7 @@
   <script>
     const SUPABASE_FUNCTION_URL =
       "https://qmtzdavlcxwktzygusxf.supabase.co/functions/v1/mpesa-sdk";
-    const SUPABASE_ANON_KEY =
-      "sb_publishable_pQEU6ejPhXQnBCgm9vhUhQ_rjgUZIs_";
+    const SUPABASE_ANON_KEY = "PASTE_YOUR_KEY_HERE";
 
     const form = document.getElementById("paybillForm");
     const submitBtn = document.getElementById("submitBtn");
@@ -237,8 +82,7 @@
       const rent = Number(document.getElementById("rent").value) || 0;
       const water = Number(document.getElementById("water").value) || 0;
       const electricity = Number(document.getElementById("electricity").value) || 0;
-      const total = rent + water + electricity;
-      return { rent, water, electricity, total };
+      return { rent, water, electricity, total: rent + water + electricity };
     }
 
     function updateTotal() {
@@ -246,9 +90,7 @@
       totalDisplay.textContent = `KES ${total.toLocaleString()}`;
     }
 
-    billInputs.forEach((input) => {
-      input.addEventListener("input", updateTotal);
-    });
+    billInputs.forEach((input) => input.addEventListener("input", updateTotal));
 
     function showStatus(message, isSuccess) {
       statusMessage.textContent = message;
@@ -258,7 +100,6 @@
 
     form.addEventListener("submit", async (e) => {
       e.preventDefault();
-
       const { rent, water, electricity, total } = getBreakdown();
       if (total <= 0) {
         showStatus("Error: Please enter an amount greater than 0 for at least one bill.", false);
@@ -274,11 +115,7 @@
         paybillNumber: document.getElementById("paybill").value.trim(),
         accountNumber: document.getElementById("account").value.trim(),
         amount: total,
-        breakdown: {
-          rent,
-          water,
-          electricity,
-        },
+        breakdown: { rent, water, electricity },
         description:
           document.getElementById("description").value.trim() ||
           "Rent, Water & Electricity Payment",
@@ -296,7 +133,6 @@
         });
 
         const data = await response.json().catch(() => ({}));
-
         if (!response.ok) {
           throw new Error(data.error || data.message || "Payment request failed.");
         }
