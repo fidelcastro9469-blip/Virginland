@@ -61,6 +61,7 @@ body{
 }
 .topbar h1{font-size:25px}
 .topbar p{color:var(--muted);margin-top:7px}
+.actions{display:flex;gap:10px;flex-wrap:wrap}
 button{
   background:var(--gold);
   color:#090909;
@@ -69,6 +70,11 @@ button{
   padding:12px 17px;
   font-weight:bold;
   cursor:pointer;
+}
+button.secondary{
+  background:#222;
+  color:#fff;
+  border:1px solid #3a3a3a;
 }
 .stats{
   display:grid;
@@ -111,7 +117,7 @@ button{
 .content p{color:#aaa;line-height:1.7}
 .section{display:none}
 .section.active{display:block}
-.status{color:var(--gold);margin-top:12px}
+.status{color:var(--gold);margin-top:12px;word-break:break-word}
 
 .toolbar{
   display:flex;
@@ -165,15 +171,15 @@ th{background:#121212;color:var(--gold)}
   <div class="logo">VIRGINLAND</div>
   <p>ADMINISTRATION</p>
   <nav>
-    <a class="active" onclick="openSection('overview',this)">📊 Overview</a>
-    <a onclick="openSection('landlords',this)">🏢 Landlords</a>
-    <a onclick="openSection('buildings',this)">🏬 Buildings</a>
-    <a onclick="openSection('tenants',this)">👥 Tenants</a>
-    <a onclick="openSection('payments',this)">💰 Payments</a>
-    <a onclick="openSection('settings',this)">⚙️ Settings</a>
+    <a class="active" onclick="openSection('overview',this)">Overview</a>
+    <a onclick="openSection('landlords',this)">Landlords</a>
+    <a onclick="openSection('buildings',this)">Buildings</a>
+    <a onclick="openSection('tenants',this)">Tenants</a>
+    <a onclick="openSection('payments',this)">Payments</a>
+    <a onclick="openSection('settings',this)">Settings</a>
   </nav>
   <p>ACCOUNT</p>
-  <a onclick="logout()">🚪 Logout</a>
+  <a onclick="logout()">Logout</a>
 </aside>
 
 <main class="main">
@@ -183,7 +189,10 @@ th{background:#121212;color:var(--gold)}
     <h1>Administrator Dashboard</h1>
     <p>Welcome to Virginland Management System</p>
   </div>
-  <button onclick="location.reload()">Refresh</button>
+  <div class="actions">
+    <button class="secondary" onclick="location.replace('index.html')">Go to Login</button>
+    <button onclick="location.reload()">Refresh</button>
+  </div>
 </div>
 
 <div id="overview" class="section active">
@@ -222,11 +231,9 @@ th{background:#121212;color:var(--gold)}
   <div class="content">
     <h2>Landlord Management</h2>
     <p>View and manage landlord accounts synced from Supabase <code>users</code>.</p>
-
     <div class="toolbar">
       <input id="landlordSearch" type="search" placeholder="Search name, email, phone, role, ID...">
     </div>
-
     <div class="table-wrap">
       <table>
         <thead>
@@ -250,11 +257,9 @@ th{background:#121212;color:var(--gold)}
   <div class="content">
     <h2>Building Management</h2>
     <p>Manage properties and rental buildings synced from Supabase <code>buildings</code>.</p>
-
     <div class="toolbar">
       <input id="buildingSearch" type="search" placeholder="Search building name, location, landlord, ID...">
     </div>
-
     <div class="table-wrap">
       <table>
         <thead>
@@ -278,11 +283,9 @@ th{background:#121212;color:var(--gold)}
   <div class="content">
     <h2>Tenant Management</h2>
     <p>View and manage tenant accounts synced from Supabase <code>users</code>.</p>
-
     <div class="toolbar">
       <input id="tenantSearch" type="search" placeholder="Search name, email, phone, unit, ID...">
     </div>
-
     <div class="table-wrap">
       <table>
         <thead>
@@ -306,7 +309,6 @@ th{background:#121212;color:var(--gold)}
   <div class="content">
     <h2>Payment Monitoring</h2>
     <p>Monitor rent payments, water bills and electricity bills in real time.</p>
-
     <div class="toolbar">
       <input id="paymentSearch" type="search" placeholder="Search phone, account/unit, receipt, description...">
       <select id="paymentStatusFilter">
@@ -317,7 +319,6 @@ th{background:#121212;color:var(--gold)}
       </select>
       <div id="paidTotal" class="totals">Total Paid: KES 0</div>
     </div>
-
     <div class="table-wrap">
       <table>
         <thead>
@@ -343,7 +344,6 @@ th{background:#121212;color:var(--gold)}
   <div class="content">
     <h2>System Settings</h2>
     <p>Account security and platform configuration.</p>
-
     <div class="table-wrap">
       <table>
         <thead>
@@ -365,16 +365,9 @@ th{background:#121212;color:var(--gold)}
 
 <script>
 function openSection(id,link){
-  document.querySelectorAll('.section').forEach(s=>{
-    s.classList.remove('active');
-  });
-
+  document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));
   document.getElementById(id).classList.add('active');
-
-  document.querySelectorAll('.sidebar nav a').forEach(a=>{
-    a.classList.remove('active');
-  });
-
+  document.querySelectorAll('.sidebar nav a').forEach(a=>a.classList.remove('active'));
   if(link) link.classList.add('active');
 }
 
@@ -419,7 +412,6 @@ let tenantRows = [];
 let buildingRows = [];
 let paymentsChannel = null;
 let initializedForUserId = null;
-let redirectTimer = null;
 
 function escapeHtml(value){
   return String(value ?? "")
@@ -439,17 +431,8 @@ function renderUsersTable(tbody,rows,searchInput,extraColFn,emptyMsg){
   const q = (searchInput?.value || "").trim().toLowerCase();
   const filtered = rows.filter(row => {
     const haystack = [
-      row.id,
-      row.name,
-      row.full_name,
-      row.fullName,
-      row.displayName,
-      row.email,
-      row.phone,
-      row.role,
-      row.unit,
-      row.unit_number,
-      row.unitNumber
+      row.id, row.name, row.full_name, row.fullName, row.displayName,
+      row.email, row.phone, row.role, row.unit, row.unit_number, row.unitNumber
     ].join(" ").toLowerCase();
     return !q || haystack.includes(q);
   });
@@ -477,16 +460,8 @@ function renderBuildings(){
   const q = (buildingSearch?.value || "").trim().toLowerCase();
   const filtered = buildingRows.filter(row => {
     const haystack = [
-      row.id,
-      row.name,
-      row.title,
-      row.location,
-      row.address,
-      row.landlord_id,
-      row.landlordId,
-      row.landlord_email,
-      row.owner_name,
-      row.ownerName
+      row.id, row.name, row.title, row.location, row.address,
+      row.landlord_id, row.landlordId, row.landlord_email, row.owner_name, row.ownerName
     ].join(" ").toLowerCase();
     return !q || haystack.includes(q);
   });
@@ -515,16 +490,8 @@ function renderPayments(){
     const rowStatus = String(row.status || "pending").toLowerCase();
     const matchesStatus = statusFilter === "all" || rowStatus === statusFilter;
     const haystack = [
-      row.tenant_name,
-      row.account_number,
-      row.accountNumber,
-      row.accountReference,
-      row.phone,
-      row.receipt_number,
-      row.receiptNumber,
-      row.description,
-      row.result_desc,
-      row.resultDesc
+      row.tenant_name, row.account_number, row.accountNumber, row.accountReference,
+      row.phone, row.receipt_number, row.receiptNumber, row.description, row.result_desc, row.resultDesc
     ].join(" ").toLowerCase();
     return matchesStatus && (!q || haystack.includes(q));
   });
@@ -601,31 +568,14 @@ function subscribePaymentsRealtime(){
     .on(
       "postgres_changes",
       { event: "*", schema: "public", table: "payments" },
-      async () => {
-        await fetchPayments();
-      }
+      async () => { await fetchPayments(); }
     )
     .subscribe();
-}
-
-function cleanupAndRedirect(){
-  if(paymentsChannel){
-    supabase.removeChannel(paymentsChannel);
-    paymentsChannel = null;
-  }
-  initializedForUserId = null;
-  location.replace("index.html");
 }
 
 async function initDashboard(session){
   const user = session?.user;
   if(!user) return;
-
-  if(redirectTimer){
-    clearTimeout(redirectTimer);
-    redirectTimer = null;
-  }
-
   if(initializedForUserId === user.id) return;
   initializedForUserId = user.id;
 
@@ -637,52 +587,37 @@ async function initDashboard(session){
       .maybeSingle();
 
     if(profileError){
-      console.error("Profile lookup failed:", profileError);
-      statusEl.textContent = "Could not verify admin profile: " + profileError.message;
+      statusEl.textContent = "Profile lookup failed: " + profileError.message;
       initializedForUserId = null;
       return;
     }
 
     if(!profile){
-      console.warn("No users row found for auth user:", user.id);
-      statusEl.textContent = "No profile row found for your account.";
+      statusEl.textContent = `No users row found for auth user ${user.id}.`;
       initializedForUserId = null;
       return;
     }
 
     const role = String(profile.role || "").toLowerCase();
     if(!["admin","administrator"].includes(role)){
-      await supabase.auth.signOut();
-      cleanupAndRedirect();
+      statusEl.textContent = `Signed in as ${user.email || user.id}, but role is '${profile.role || "none"}' (admin required).`;
       return;
     }
 
-    statusEl.textContent = "Administrator authenticated.";
+    statusEl.textContent = `Administrator authenticated (${user.email || user.id}).`;
 
-    const { data: users, error: usersError } = await supabase
-      .from("users")
-      .select("*");
-
+    const { data: users, error: usersError } = await supabase.from("users").select("*");
     if(usersError) throw usersError;
 
-    landlordRows = [];
-    tenantRows = [];
-
-    (users || []).forEach(row => {
-      const rowRole = String(row.role || "").toLowerCase();
-      if(rowRole === "landlord") landlordRows.push(row);
-      if(rowRole === "tenant") tenantRows.push(row);
-    });
+    landlordRows = (users || []).filter(r => String(r.role || "").toLowerCase() === "landlord");
+    tenantRows = (users || []).filter(r => String(r.role || "").toLowerCase() === "tenant");
 
     document.getElementById("landlordCount").textContent = landlordRows.length;
     document.getElementById("tenantCount").textContent = tenantRows.length;
     renderUsersTable(landlordsBody, landlordRows, landlordSearch, r => r.role || "landlord", "No landlords found.");
     renderUsersTable(tenantsBody, tenantRows, tenantSearch, r => r.unit || r.unit_number || r.unitNumber || "—", "No tenants found.");
 
-    const { data: buildings, error: buildingsError } = await supabase
-      .from("buildings")
-      .select("*");
-
+    const { data: buildings, error: buildingsError } = await supabase.from("buildings").select("*");
     if(buildingsError) throw buildingsError;
 
     buildingRows = buildings || [];
@@ -700,37 +635,49 @@ async function initDashboard(session){
     await fetchPayments();
     subscribePaymentsRealtime();
   }catch(error){
-    statusEl.textContent = "Database access needs configuration: " + error.message;
+    statusEl.textContent = "Database access error: " + error.message;
+  }
+}
+
+async function bootstrapAuth(){
+  const { data: { session }, error } = await supabase.auth.getSession();
+  if(error){
+    statusEl.textContent = "Session error: " + error.message;
+    return;
+  }
+  if(session?.user){
+    await initDashboard(session);
+  } else {
+    statusEl.textContent = "No active session found on admin.html. Sign in from index.html first.";
   }
 }
 
 supabase.auth.onAuthStateChange(async (event, nextSession) => {
   if(event === "SIGNED_OUT"){
-    cleanupAndRedirect();
+    if(paymentsChannel){
+      supabase.removeChannel(paymentsChannel);
+      paymentsChannel = null;
+    }
+    initializedForUserId = null;
+    statusEl.textContent = "Signed out.";
     return;
   }
-
-  if(nextSession){
+  if(nextSession?.user){
     await initDashboard(nextSession);
-    return;
-  }
-
-  if(event === "INITIAL_SESSION"){
-    redirectTimer = setTimeout(async () => {
-      const { data: { session } } = await supabase.auth.getSession();
-      if(session?.user){
-        await initDashboard(session);
-      } else {
-        cleanupAndRedirect();
-      }
-    }, 400);
   }
 });
 
 window.logout = async () => {
+  if(paymentsChannel){
+    supabase.removeChannel(paymentsChannel);
+    paymentsChannel = null;
+  }
+  initializedForUserId = null;
   await supabase.auth.signOut();
-  cleanupAndRedirect();
+  location.replace("index.html");
 };
+
+bootstrapAuth();
 </script>
 
 </body>
