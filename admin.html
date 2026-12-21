@@ -310,7 +310,7 @@ th{background:#121212;color:var(--gold)}
     <h2>Payment Monitoring</h2>
     <p>Monitor rent payments, water bills and electricity bills in real time.</p>
     <div class="toolbar">
-      <input id="paymentSearch" type="search" placeholder="Search phone, account/unit, receipt, description...">
+      <input id="paymentSearch" type="search" placeholder="Search tenant, phone, account/unit, receipt, notes...">
       <select id="paymentStatusFilter">
         <option value="all">All statuses</option>
         <option value="paid">Paid</option>
@@ -323,8 +323,8 @@ th{background:#121212;color:var(--gold)}
       <table>
         <thead>
           <tr>
-            <th>Date</th>
-            <th>Unit / Ref</th>
+            <th>Time</th>
+            <th>Tenant / Unit</th>
             <th>Phone</th>
             <th>Amount (KES)</th>
             <th>Receipt</th>
@@ -447,6 +447,27 @@ function formatDate(value){
   return Number.isNaN(date.getTime()) ? String(value) : date.toLocaleString();
 }
 
+function getPaymentTime(row){
+  return pick(row, ["Time", "time", "created_at", "createdAt", "updated_at", "updatedAt"], "");
+}
+
+function getPaymentTenantRef(row){
+  const tenant = pick(row, ["tenant name", "tenant_name", "tenantName"], "");
+  const account = pick(row, ["account_number", "accountNumber", "accountReference", "unit", "ref"], "");
+  if(tenant && account && tenant !== account) return `${tenant} (${account})`;
+  return tenant || account || "—";
+}
+
+function getPaymentAmount(row){
+  const raw = pick(row, ["Amount", "amount", "amount_paid", "amountPaid"], 0);
+  const num = Number(String(raw).replace(/[^0-9.-]+/g, ""));
+  return Number.isFinite(num) ? num : 0;
+}
+
+function getPaymentStatus(row){
+  return String(pick(row, ["status", "payment_status"], "pending")).toLowerCase();
+}
+
 function renderUsersTable(tbody,rows,searchInput,extraColFn,emptyMsg){
   const q = (searchInput?.value || "").trim().toLowerCase();
   const filtered = rows.filter(row => {
@@ -514,11 +535,10 @@ function renderPayments(){
   const statusFilter = paymentStatusFilter.value;
 
   const filtered = paymentRows.filter(row => {
-    const rowStatus = String(pick(row, ["status", "payment_status"], "pending")).toLowerCase();
+    const rowStatus = getPaymentStatus(row);
     const matchesStatus = statusFilter === "all" || rowStatus === statusFilter;
     const haystack = [
-      pick(row, ["tenant_name", "tenant name"]),
-      pick(row, ["account_number", "accountNumber", "accountReference", "unit", "ref"]),
+      getPaymentTenantRef(row),
       pick(row, ["phone", "phone_number"]),
       pick(row, ["receipt_number", "receiptNumber", "receipt"]),
       pick(row, ["description", "notes", "result_desc", "resultDesc"])
@@ -527,8 +547,8 @@ function renderPayments(){
   });
 
   const paidSum = filtered
-    .filter(row => String(pick(row, ["status", "payment_status"], "")).toLowerCase() === "paid")
-    .reduce((sum,row) => sum + Number(pick(row, ["amount_paid", "amountPaid", "amount", "Amount"], 0)), 0);
+    .filter(row => getPaymentStatus(row) === "paid")
+    .reduce((sum,row) => sum + getPaymentAmount(row), 0);
 
   paidTotalEl.textContent = `Total Paid: KES ${paidSum.toLocaleString()}`;
 
@@ -538,17 +558,15 @@ function renderPayments(){
   }
 
   paymentsBody.innerHTML = filtered.map(row => {
-    const st = String(pick(row, ["status", "payment_status"], "pending")).toLowerCase();
+    const st = getPaymentStatus(row);
     const badgeClass = ["paid","pending","failed"].includes(st) ? st : "pending";
-    const amount = Number(pick(row, ["amount_paid", "amountPaid", "amount", "Amount"], 0)).toLocaleString();
-    const unitRef = pick(row, ["account_number", "accountNumber", "accountReference", "tenant_name", "tenant name"], "—");
+    const amount = getPaymentAmount(row).toLocaleString();
     const receipt = pick(row, ["receipt_number", "receiptNumber", "receipt"], "—");
     const notes = pick(row, ["result_desc", "resultDesc", "description", "notes"], "—");
-    const dateVal = pick(row, ["created_at", "createdAt", "Time", "time", "updated_at", "updatedAt"], "");
     return `
       <tr>
-        <td>${escapeHtml(formatDate(dateVal))}</td>
-        <td>${escapeHtml(unitRef)}</td>
+        <td>${escapeHtml(formatDate(getPaymentTime(row)))}</td>
+        <td>${escapeHtml(getPaymentTenantRef(row))}</td>
         <td>${escapeHtml(pick(row, ["phone", "phone_number"], "—"))}</td>
         <td>${escapeHtml(amount)}</td>
         <td>${escapeHtml(receipt)}</td>
@@ -674,12 +692,14 @@ async function bootstrapAuth(){
   const { data: { session }, error } = await supabase.auth.getSession();
   if(error){
     statusEl.textContent = "Session error: " + error.message;
+    paymentsBody.innerHTML = `<tr><td colspan="7">Session error: ${escapeHtml(error.message)}</td></tr>`;
     return;
   }
   if(session?.user){
     await initDashboard(session);
   } else {
     statusEl.textContent = "No active session found on admin.html. Sign in from index.html first.";
+    paymentsBody.innerHTML = `<tr><td colspan="7">No active session found. Click "Go to Login" to sign in.</td></tr>`;
   }
 }
 
@@ -691,6 +711,7 @@ supabase.auth.onAuthStateChange(async (event, nextSession) => {
     }
     initializedForUserId = null;
     statusEl.textContent = "Signed out.";
+    paymentsBody.innerHTML = `<tr><td colspan="7">Signed out.</td></tr>`;
     return;
   }
   if(nextSession?.user){
