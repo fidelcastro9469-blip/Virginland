@@ -599,7 +599,6 @@ async function fetchPayments(){
   }
 
   paymentRows = data || [];
-  console.log("DEBUG payment keys:", Object.keys(paymentRows[0] || {}));
   document.getElementById("paymentCount").textContent = paymentRows.length;
   renderPayments();
 }
@@ -656,7 +655,6 @@ async function initDashboard(session){
     const { data: users, error: usersError } = await supabase.from("users").select("*");
     if(usersError) throw usersError;
 
-    console.log("DEBUG user keys:", Object.keys((users || [])[0] || {}));
     landlordRows = (users || []).filter(r => String(r.role || "").toLowerCase() === "landlord");
     tenantRows = (users || []).filter(r => String(r.role || "").toLowerCase() === "tenant");
 
@@ -669,7 +667,6 @@ async function initDashboard(session){
     if(buildingsError) throw buildingsError;
 
     buildingRows = buildings || [];
-    console.log("DEBUG building keys:", Object.keys(buildingRows[0] || {}));
     document.getElementById("buildingCount").textContent = buildingRows.length;
     renderBuildings();
 
