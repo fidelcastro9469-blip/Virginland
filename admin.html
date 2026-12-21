@@ -419,6 +419,7 @@ let tenantRows = [];
 let buildingRows = [];
 let paymentsChannel = null;
 let initializedForUserId = null;
+let redirectTimer = null;
 
 function escapeHtml(value){
   return String(value ?? "")
@@ -607,11 +608,22 @@ function subscribePaymentsRealtime(){
     .subscribe();
 }
 
+function cleanupAndRedirect(){
+  if(paymentsChannel){
+    supabase.removeChannel(paymentsChannel);
+    paymentsChannel = null;
+  }
+  initializedForUserId = null;
+  location.replace("index.html");
+}
+
 async function initDashboard(session){
   const user = session?.user;
-  if(!user){
-    location.replace("index.html");
-    return;
+  if(!user) return;
+
+  if(redirectTimer){
+    clearTimeout(redirectTimer);
+    redirectTimer = null;
   }
 
   if(initializedForUserId === user.id) return;
@@ -641,7 +653,7 @@ async function initDashboard(session){
     const role = String(profile.role || "").toLowerCase();
     if(!["admin","administrator"].includes(role)){
       await supabase.auth.signOut();
-      location.replace("index.html");
+      cleanupAndRedirect();
       return;
     }
 
@@ -693,28 +705,31 @@ async function initDashboard(session){
 }
 
 supabase.auth.onAuthStateChange(async (event, nextSession) => {
-  if(event === "SIGNED_OUT" || (!nextSession && event === "INITIAL_SESSION")){
-    if(paymentsChannel){
-      supabase.removeChannel(paymentsChannel);
-      paymentsChannel = null;
-    }
-    initializedForUserId = null;
-    location.replace("index.html");
+  if(event === "SIGNED_OUT"){
+    cleanupAndRedirect();
     return;
   }
 
   if(nextSession){
     await initDashboard(nextSession);
+    return;
+  }
+
+  if(event === "INITIAL_SESSION"){
+    redirectTimer = setTimeout(async () => {
+      const { data: { session } } = await supabase.auth.getSession();
+      if(session?.user){
+        await initDashboard(session);
+      } else {
+        cleanupAndRedirect();
+      }
+    }, 400);
   }
 });
 
 window.logout = async () => {
-  if(paymentsChannel){
-    supabase.removeChannel(paymentsChannel);
-    paymentsChannel = null;
-  }
   await supabase.auth.signOut();
-  location.replace("index.html");
+  cleanupAndRedirect();
 };
 </script>
 
