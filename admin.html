@@ -387,11 +387,16 @@ function jumpToSection(id){
 <script type="module">
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
-// Replace these with your Supabase project URL and anon/publishable key
 const SUPABASE_URL = "https://qmtzdavlcxwktzygusxf.supabase.co";
 const SUPABASE_ANON_KEY = "sb_publishable_pQEU6ejPhXQnBCgm9vhUhQ_rjgUZIs_";
 
-const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
+  auth: {
+    persistSession: true,
+    autoRefreshToken: true,
+    detectSessionInUrl: true,
+  },
+});
 
 const statusEl = document.getElementById("systemStatus");
 const paymentsBody = document.getElementById("paymentsBody");
@@ -562,7 +567,6 @@ tenantSearch.addEventListener("input", () => renderUsersTable(tenantsBody, tenan
 buildingSearch.addEventListener("input", renderBuildings);
 
 async function fetchPayments(){
-  // Uses created_at if present; falls back to createdAt if your table uses camelCase
   let { data, error } = await supabase
     .from("payments")
     .select("*")
@@ -620,7 +624,22 @@ async function initDashboard(session){
       .eq("id", user.id)
       .maybeSingle();
 
-    if(profileError || !profile || !["admin","administrator"].includes(String(profile.role || "").toLowerCase())){
+    if(profileError){
+      console.error("Profile lookup failed:", profileError);
+      statusEl.textContent = "Could not verify admin profile: " + profileError.message;
+      initializedForUserId = null;
+      return;
+    }
+
+    if(!profile){
+      console.warn("No users row found for auth user:", user.id);
+      statusEl.textContent = "No profile row found for your account.";
+      initializedForUserId = null;
+      return;
+    }
+
+    const role = String(profile.role || "").toLowerCase();
+    if(!["admin","administrator"].includes(role)){
       await supabase.auth.signOut();
       location.replace("index.html");
       return;
@@ -638,9 +657,9 @@ async function initDashboard(session){
     tenantRows = [];
 
     (users || []).forEach(row => {
-      const role = String(row.role || "").toLowerCase();
-      if(role === "landlord") landlordRows.push(row);
-      if(role === "tenant") tenantRows.push(row);
+      const rowRole = String(row.role || "").toLowerCase();
+      if(rowRole === "landlord") landlordRows.push(row);
+      if(rowRole === "tenant") tenantRows.push(row);
     });
 
     document.getElementById("landlordCount").textContent = landlordRows.length;
@@ -673,11 +692,8 @@ async function initDashboard(session){
   }
 }
 
-const { data: { session } } = await supabase.auth.getSession();
-await initDashboard(session);
-
-supabase.auth.onAuthStateChange(async (_event, nextSession) => {
-  if(!nextSession){
+supabase.auth.onAuthStateChange(async (event, nextSession) => {
+  if(event === "SIGNED_OUT" || (!nextSession && event === "INITIAL_SESSION")){
     if(paymentsChannel){
       supabase.removeChannel(paymentsChannel);
       paymentsChannel = null;
@@ -686,7 +702,10 @@ supabase.auth.onAuthStateChange(async (_event, nextSession) => {
     location.replace("index.html");
     return;
   }
-  await initDashboard(nextSession);
+
+  if(nextSession){
+    await initDashboard(nextSession);
+  }
 });
 
 window.logout = async () => {
