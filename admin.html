@@ -421,6 +421,26 @@ function escapeHtml(value){
     .replace(/"/g,"&quot;");
 }
 
+function pick(row, keys, fallback = ""){
+  if(!row) return fallback;
+  for(const key of keys){
+    if(Object.prototype.hasOwnProperty.call(row, key) && row[key] !== null && row[key] !== undefined && row[key] !== ""){
+      return row[key];
+    }
+  }
+  const normalized = new Map(
+    Object.entries(row).map(([k, v]) => [k.toLowerCase().replace(/[\s_-]+/g, ""), v])
+  );
+  for(const key of keys){
+    const normKey = key.toLowerCase().replace(/[\s_-]+/g, "");
+    if(normalized.has(normKey)){
+      const val = normalized.get(normKey);
+      if(val !== null && val !== undefined && val !== "") return val;
+    }
+  }
+  return fallback;
+}
+
 function formatDate(value){
   if(!value) return "—";
   const date = new Date(value);
@@ -431,8 +451,12 @@ function renderUsersTable(tbody,rows,searchInput,extraColFn,emptyMsg){
   const q = (searchInput?.value || "").trim().toLowerCase();
   const filtered = rows.filter(row => {
     const haystack = [
-      row.id, row.name, row.full_name, row.fullName, row.displayName,
-      row.email, row.phone, row.role, row.unit, row.unit_number, row.unitNumber
+      pick(row, ["id", "user_id"]),
+      pick(row, ["name", "full_name", "fullName", "displayName", "tenant name"]),
+      pick(row, ["email"]),
+      pick(row, ["phone", "phone_number"]),
+      pick(row, ["role"]),
+      pick(row, ["unit", "unit_number", "unitNumber"])
     ].join(" ").toLowerCase();
     return !q || haystack.includes(q);
   });
@@ -443,14 +467,14 @@ function renderUsersTable(tbody,rows,searchInput,extraColFn,emptyMsg){
   }
 
   tbody.innerHTML = filtered.map(row => {
-    const name = row.name || row.full_name || row.fullName || row.displayName || "—";
+    const name = pick(row, ["name", "full_name", "fullName", "displayName", "tenant name"], "—");
     return `
       <tr>
         <td>${escapeHtml(name)}</td>
-        <td>${escapeHtml(row.email || "—")}</td>
-        <td>${escapeHtml(row.phone || "—")}</td>
+        <td>${escapeHtml(pick(row, ["email"], "—"))}</td>
+        <td>${escapeHtml(pick(row, ["phone", "phone_number"], "—"))}</td>
         <td>${escapeHtml(extraColFn(row))}</td>
-        <td>${escapeHtml(row.id)}</td>
+        <td>${escapeHtml(pick(row, ["id", "user_id"], "—"))}</td>
       </tr>
     `;
   }).join("");
@@ -460,8 +484,11 @@ function renderBuildings(){
   const q = (buildingSearch?.value || "").trim().toLowerCase();
   const filtered = buildingRows.filter(row => {
     const haystack = [
-      row.id, row.name, row.title, row.location, row.address,
-      row.landlord_id, row.landlordId, row.landlord_email, row.owner_name, row.ownerName
+      pick(row, ["id"]),
+      pick(row, ["name", "title", "building_name"]),
+      pick(row, ["location", "address"]),
+      pick(row, ["owner_name", "ownerName", "landlord_email", "landlord_id", "landlordId"]),
+      pick(row, ["units_count", "unitsCount", "total_units", "totalUnits", "units"])
     ].join(" ").toLowerCase();
     return !q || haystack.includes(q);
   });
@@ -473,11 +500,11 @@ function renderBuildings(){
 
   buildingsBody.innerHTML = filtered.map(row => `
     <tr>
-      <td>${escapeHtml(row.name || row.title || "—")}</td>
-      <td>${escapeHtml(row.location || row.address || "—")}</td>
-      <td>${escapeHtml(row.owner_name || row.ownerName || row.landlord_email || row.landlord_id || row.landlordId || "—")}</td>
-      <td>${escapeHtml(row.units_count ?? row.unitsCount ?? row.total_units ?? row.totalUnits ?? "—")}</td>
-      <td>${escapeHtml(row.id)}</td>
+      <td>${escapeHtml(pick(row, ["name", "title", "building_name"], "—"))}</td>
+      <td>${escapeHtml(pick(row, ["location", "address"], "—"))}</td>
+      <td>${escapeHtml(pick(row, ["owner_name", "ownerName", "landlord_email", "landlord_id", "landlordId"], "—"))}</td>
+      <td>${escapeHtml(pick(row, ["units_count", "unitsCount", "total_units", "totalUnits", "units"], "—"))}</td>
+      <td>${escapeHtml(pick(row, ["id"], "—"))}</td>
     </tr>
   `).join("");
 }
@@ -487,18 +514,21 @@ function renderPayments(){
   const statusFilter = paymentStatusFilter.value;
 
   const filtered = paymentRows.filter(row => {
-    const rowStatus = String(row.status || "pending").toLowerCase();
+    const rowStatus = String(pick(row, ["status", "payment_status"], "pending")).toLowerCase();
     const matchesStatus = statusFilter === "all" || rowStatus === statusFilter;
     const haystack = [
-      row.tenant_name, row.account_number, row.accountNumber, row.accountReference,
-      row.phone, row.receipt_number, row.receiptNumber, row.description, row.result_desc, row.resultDesc
+      pick(row, ["tenant_name", "tenant name"]),
+      pick(row, ["account_number", "accountNumber", "accountReference", "unit", "ref"]),
+      pick(row, ["phone", "phone_number"]),
+      pick(row, ["receipt_number", "receiptNumber", "receipt"]),
+      pick(row, ["description", "notes", "result_desc", "resultDesc"])
     ].join(" ").toLowerCase();
     return matchesStatus && (!q || haystack.includes(q));
   });
 
   const paidSum = filtered
-    .filter(row => String(row.status || "").toLowerCase() === "paid")
-    .reduce((sum,row) => sum + Number(row.amount_paid ?? row.amountPaid ?? row.amount ?? 0), 0);
+    .filter(row => String(pick(row, ["status", "payment_status"], "")).toLowerCase() === "paid")
+    .reduce((sum,row) => sum + Number(pick(row, ["amount_paid", "amountPaid", "amount", "Amount"], 0)), 0);
 
   paidTotalEl.textContent = `Total Paid: KES ${paidSum.toLocaleString()}`;
 
@@ -508,17 +538,18 @@ function renderPayments(){
   }
 
   paymentsBody.innerHTML = filtered.map(row => {
-    const st = String(row.status || "pending").toLowerCase();
+    const st = String(pick(row, ["status", "payment_status"], "pending")).toLowerCase();
     const badgeClass = ["paid","pending","failed"].includes(st) ? st : "pending";
-    const amount = Number(row.amount_paid ?? row.amountPaid ?? row.amount ?? 0).toLocaleString();
-    const unitRef = row.account_number || row.accountNumber || row.accountReference || row.tenant_name || "—";
-    const receipt = row.receipt_number || row.receiptNumber || "—";
-    const notes = row.result_desc || row.resultDesc || row.description || "—";
+    const amount = Number(pick(row, ["amount_paid", "amountPaid", "amount", "Amount"], 0)).toLocaleString();
+    const unitRef = pick(row, ["account_number", "accountNumber", "accountReference", "tenant_name", "tenant name"], "—");
+    const receipt = pick(row, ["receipt_number", "receiptNumber", "receipt"], "—");
+    const notes = pick(row, ["result_desc", "resultDesc", "description", "notes"], "—");
+    const dateVal = pick(row, ["created_at", "createdAt", "Time", "time", "updated_at", "updatedAt"], "");
     return `
       <tr>
-        <td>${escapeHtml(formatDate(row.created_at || row.createdAt || row.updated_at || row.updatedAt))}</td>
+        <td>${escapeHtml(formatDate(dateVal))}</td>
         <td>${escapeHtml(unitRef)}</td>
-        <td>${escapeHtml(row.phone || "—")}</td>
+        <td>${escapeHtml(pick(row, ["phone", "phone_number"], "—"))}</td>
         <td>${escapeHtml(amount)}</td>
         <td>${escapeHtml(receipt)}</td>
         <td><span class="badge ${badgeClass}">${escapeHtml(st)}</span></td>
@@ -530,8 +561,8 @@ function renderPayments(){
 
 paymentSearch.addEventListener("input", renderPayments);
 paymentStatusFilter.addEventListener("change", renderPayments);
-landlordSearch.addEventListener("input", () => renderUsersTable(landlordsBody, landlordRows, landlordSearch, r => r.role || "landlord", "No landlords found."));
-tenantSearch.addEventListener("input", () => renderUsersTable(tenantsBody, tenantRows, tenantSearch, r => r.unit || r.unit_number || r.unitNumber || "—", "No tenants found."));
+landlordSearch.addEventListener("input", () => renderUsersTable(landlordsBody, landlordRows, landlordSearch, r => pick(r, ["role"], "landlord"), "No landlords found."));
+tenantSearch.addEventListener("input", () => renderUsersTable(tenantsBody, tenantRows, tenantSearch, r => pick(r, ["unit", "unit_number", "unitNumber"], "—"), "No tenants found."));
 buildingSearch.addEventListener("input", renderBuildings);
 
 async function fetchPayments(){
@@ -540,11 +571,8 @@ async function fetchPayments(){
     .select("*")
     .order("created_at", { ascending: false });
 
-  if(error && /created_at/i.test(error.message)){
-    ({ data, error } = await supabase
-      .from("payments")
-      .select("*")
-      .order("createdAt", { ascending: false }));
+  if(error && /created_at|column/i.test(error.message)){
+    ({ data, error } = await supabase.from("payments").select("*"));
   }
 
   if(error){
@@ -553,6 +581,7 @@ async function fetchPayments(){
   }
 
   paymentRows = data || [];
+  console.log("DEBUG payment keys:", Object.keys(paymentRows[0] || {}));
   document.getElementById("paymentCount").textContent = paymentRows.length;
   renderPayments();
 }
@@ -609,18 +638,20 @@ async function initDashboard(session){
     const { data: users, error: usersError } = await supabase.from("users").select("*");
     if(usersError) throw usersError;
 
+    console.log("DEBUG user keys:", Object.keys((users || [])[0] || {}));
     landlordRows = (users || []).filter(r => String(r.role || "").toLowerCase() === "landlord");
     tenantRows = (users || []).filter(r => String(r.role || "").toLowerCase() === "tenant");
 
     document.getElementById("landlordCount").textContent = landlordRows.length;
     document.getElementById("tenantCount").textContent = tenantRows.length;
-    renderUsersTable(landlordsBody, landlordRows, landlordSearch, r => r.role || "landlord", "No landlords found.");
-    renderUsersTable(tenantsBody, tenantRows, tenantSearch, r => r.unit || r.unit_number || r.unitNumber || "—", "No tenants found.");
+    renderUsersTable(landlordsBody, landlordRows, landlordSearch, r => pick(r, ["role"], "landlord"), "No landlords found.");
+    renderUsersTable(tenantsBody, tenantRows, tenantSearch, r => pick(r, ["unit", "unit_number", "unitNumber"], "—"), "No tenants found.");
 
     const { data: buildings, error: buildingsError } = await supabase.from("buildings").select("*");
     if(buildingsError) throw buildingsError;
 
     buildingRows = buildings || [];
+    console.log("DEBUG building keys:", Object.keys(buildingRows[0] || {}));
     document.getElementById("buildingCount").textContent = buildingRows.length;
     renderBuildings();
 
