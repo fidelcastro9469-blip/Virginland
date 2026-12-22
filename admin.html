@@ -475,26 +475,13 @@ function getPaymentTime(row){
   ], "");
 }
 
+
 function getPaymentTenantRef(row){
-  const tenant = pick(row, [
+  return pick(row, [
     "tenant name",
     "tenant_name",
     "tenantName"
-  ], "");
-
-  const account = pick(row, [
-    "account_number",
-    "accountNumber",
-    "accountReference",
-    "unit",
-    "ref"
-  ], "");
-
-  if(tenant && account && tenant !== account){
-    return `${tenant} (${account})`;
-  }
-
-  return tenant || account || "—";
+  ], "—");
 }
 
 function getPaymentAmount(row){
@@ -514,6 +501,7 @@ function getPaymentStatus(row){
     pick(row, ["status", "payment_status"], "pending")
   ).toLowerCase();
 }
+  
 
 function renderUsersTable(tbody,rows,searchInput,extraColFn,emptyMsg){
   const q = (searchInput?.value || "").trim().toLowerCase();
