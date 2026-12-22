@@ -1,3 +1,4 @@
+
 import { auth, db } from "./firebase.js";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
@@ -17,14 +18,36 @@ import {
 const SUPABASE_URL = "https://qmtzdavlcxwktzygusxf.supabase.co";
 const SUPABASE_ANON_KEY = "sb_publishable_pQEU6ejPhXQnBCgm9vhUhQ_rjgUZIs_";
 
-const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
-  auth: {
-    persistSession: true,
-    autoRefreshToken: true,
-    detectSessionInUrl: true,
-  },
-});
+const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
+// CONNECT TENANT TO SUPABASE
+async function syncTenantToSupabase(user, name) {
+  const token = await user.getIdToken();
+
+  const response = await fetch(
+    `${SUPABASE_URL}/functions/v1/sync-tenant`,
+    {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "apikey": SUPABASE_ANON_KEY,
+        "Authorization": `Bearer ${token}`
+      },
+      body: JSON.stringify({ name })
+    }
+  );
+
+  const result = await response.json();
+
+  if (!response.ok) {
+    throw new Error(result.error || "Tenant synchronization failed.");
+  }
+
+  return result;
+}
+
+
+// LOGIN SYSTEM
 const loginForm = document.getElementById("loginForm");
 
 if (loginForm) {
@@ -34,7 +57,6 @@ if (loginForm) {
     const email = document.getElementById("email").value.trim();
     const password = document.getElementById("password").value;
     const message = document.getElementById("loginMessage");
-
     const selectedRole = window.selectedRole;
 
     if (!selectedRole) {
@@ -45,24 +67,19 @@ if (loginForm) {
     message.textContent = "Checking your account...";
 
     try {
-      // ADMIN LOGIN - SUPABASE
-      if (selectedRole === "admin") {
 
+      // ADMIN LOGIN
+      if (selectedRole === "admin") {
         const { data, error } =
           await supabase.auth.signInWithPassword({
             email,
-            password,
+            password
           });
 
         if (error) throw error;
 
         const userId = data.user?.id;
 
-        if (!userId) {
-          throw new Error("Administrator account not found.");
-        }
-
-        // Check administrator profile
         const { data: profile, error: profileError } =
           await supabase
             .from("users")
@@ -79,29 +96,15 @@ if (loginForm) {
         const role = String(profile.role || "").toLowerCase();
 
         if (!["admin", "administrator"].includes(role)) {
-          throw new Error(
-            "You are not authorized for the administrator panel."
-          );
+          throw new Error("You are not authorized as administrator.");
         }
 
-        // Confirm session
-        const { data: sessionCheck, error: sessionError } =
-          await supabase.auth.getSession();
-
-        if (sessionError) throw sessionError;
-
-        if (!sessionCheck.session) {
-          throw new Error("Administrator session was not saved.");
-        }
-
-        message.textContent = "Login successful. Opening dashboard...";
-
+        message.textContent = "Opening administrator dashboard...";
         window.location.replace("admin.html");
         return;
       }
 
-      // LANDLORD AND TENANT LOGIN - FIREBASE
-
+      // TENANT AND LANDLORD LOGIN
       const result = await signInWithEmailAndPassword(
         auth,
         email,
@@ -124,23 +127,34 @@ if (loginForm) {
       };
 
       if (!allowedRoles[selectedRole]?.includes(role)) {
-        throw new Error(
-          "You are not authorized for this login panel."
-        );
+        throw new Error("You are not authorized for this login panel.");
       }
 
       if (profile.status === "disabled") {
         throw new Error("Your account is disabled.");
       }
 
-      if (selectedRole === "landlord") {
-        window.location.replace("landlord.html");
-      } else {
+      // SYNC TENANT WHEN THEY LOG IN
+      if (selectedRole === "tenant") {
+        try {
+          await syncTenantToSupabase(
+            result.user,
+            profile.name || email
+          );
+        } catch (syncError) {
+          console.error("Tenant sync error:", syncError);
+          message.textContent =
+            "Login successful, but tenant synchronization failed: " +
+            syncError.message;
+        }
+
         window.location.replace("tenant.html");
+        return;
       }
 
-    } catch (error) {
+      window.location.replace("landlord.html");
 
+    } catch (error) {
       if (selectedRole === "admin") {
         await supabase.auth.signOut();
       } else if (auth.currentUser) {
@@ -153,8 +167,7 @@ if (loginForm) {
 }
 
 
-// TENANT REGISTRATION - FIREBASE
-
+// TENANT REGISTRATION
 const registerForm = document.getElementById("registerForm");
 
 if (registerForm) {
@@ -175,6 +188,7 @@ if (registerForm) {
         password
       );
 
+      // SAVE TENANT IN FIREBASE
       await setDoc(doc(db, "users", result.user.uid), {
         name,
         email,
@@ -182,11 +196,22 @@ if (registerForm) {
         createdAt: serverTimestamp()
       });
 
+      // SAVE MATCHING TENANT IN SUPABASE
+      try {
+        await syncTenantToSupabase(result.user, name);
+
+        message.textContent =
+          "Registration successful! Your account is ready.";
+
+      } catch (syncError) {
+        console.error("Tenant sync error:", syncError);
+
+        message.textContent =
+          "Account created, but Supabase synchronization failed. " +
+          "Please log in to retry. " + syncError.message;
+      }
+
       await signOut(auth);
-
-      message.textContent =
-        "Registration successful! You can now log in.";
-
       registerForm.reset();
 
     } catch (error) {
@@ -194,3 +219,4 @@ if (registerForm) {
     }
   });
 }
+
