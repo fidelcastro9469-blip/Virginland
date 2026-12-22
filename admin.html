@@ -580,6 +580,7 @@ function renderBuildings(){
   `).join("");
 }
 
+
 function renderPayments(){
   const q = (paymentSearch.value || "").trim().toLowerCase();
   const statusFilter = paymentStatusFilter.value;
@@ -591,9 +592,9 @@ function renderPayments(){
 
     const haystack = [
       getPaymentTenantRef(row),
-      pick(row, ["phone", "phone_number"]),
-      pick(row, ["receipt_number", "receiptNumber", "receipt"]),
-      pick(row, ["description", "notes", "result_desc", "resultDesc"])
+      pick(row, ["Phone", "phone", "phone_number"]),
+      pick(row, ["receipt", "receipt_number", "receiptNumber"]),
+      pick(row, ["notes", "description", "result_desc", "resultDesc"])
     ].join(" ").toLowerCase();
 
     return matchesStatus && (!q || haystack.includes(q));
@@ -601,7 +602,7 @@ function renderPayments(){
 
   const paidSum = filtered
     .filter(row => getPaymentStatus(row) === "paid")
-    .reduce((sum,row) => sum + getPaymentAmount(row), 0);
+    .reduce((sum, row) => sum + getPaymentAmount(row), 0);
 
   paidTotalEl.textContent =
     `Total Paid: KES ${paidSum.toLocaleString()}`;
@@ -616,36 +617,22 @@ function renderPayments(){
   paymentsBody.innerHTML = filtered.map(row => {
     const st = getPaymentStatus(row);
     const badgeClass = ["paid","pending","failed"].includes(st)
-      ? st
-      : "pending";
-
-    const amount = getPaymentAmount(row).toLocaleString();
-    const receipt = pick(row, [
-      "receipt_number",
-      "receiptNumber",
-      "receipt"
-    ], "—");
-
-    const notes = pick(row, [
-      "result_desc",
-      "resultDesc",
-      "description",
-      "notes"
-    ], "—");
+      ? st : "pending";
 
     return `
       <tr>
         <td>${escapeHtml(formatDate(getPaymentTime(row)))}</td>
         <td>${escapeHtml(getPaymentTenantRef(row))}</td>
-        <td>${escapeHtml(pick(row, ["phone", "phone_number"], "—"))}</td>
-        <td>${escapeHtml(amount)}</td>
-        <td>${escapeHtml(receipt)}</td>
+        <td>${escapeHtml(pick(row, ["Phone", "phone", "phone_number"], "—"))}</td>
+        <td>${escapeHtml(getPaymentAmount(row).toLocaleString())}</td>
+        <td>${escapeHtml(pick(row, ["receipt", "receipt_number", "receiptNumber"], "—"))}</td>
         <td><span class="badge ${badgeClass}">${escapeHtml(st)}</span></td>
-        <td>${escapeHtml(notes)}</td>
+        <td>${escapeHtml(pick(row, ["notes", "description", "result_desc", "resultDesc"], "—"))}</td>
       </tr>
     `;
   }).join("");
 }
+
 
 paymentSearch.addEventListener("input", renderPayments);
 paymentStatusFilter.addEventListener("change", renderPayments);
