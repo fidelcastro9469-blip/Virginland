@@ -45,51 +45,68 @@ if (loginForm) {
     message.textContent = "Checking your account...";
 
     try {
+      // ADMIN LOGIN - SUPABASE
       if (selectedRole === "admin") {
-        // 1. Sign in to Supabase Auth so admin.html sees an active session
-        const { data, error } = await supabase.auth.signInWithPassword({
-          email,
-          password,
-        });
+
+        const { data, error } =
+          await supabase.auth.signInWithPassword({
+            email,
+            password,
+          });
+
         if (error) throw error;
 
         const userId = data.user?.id;
+
         if (!userId) {
-          throw new Error("Supabase session did not return a user.");
+          throw new Error("Administrator account not found.");
         }
 
-        // 2. Verify administrator role in Supabase public.users
-        const { data: profile, error: profileError } = await supabase
-          .from("users")
-          .select("role, status")
-          .eq("id", userId)
-          .maybeSingle();
+        // Check administrator profile
+        const { data: profile, error: profileError } =
+          await supabase
+            .from("users")
+            .select("role")
+            .eq("id", userId)
+            .maybeSingle();
 
         if (profileError) throw profileError;
+
         if (!profile) {
-          throw new Error("Your administrator profile was not found.");
+          throw new Error("Administrator profile not found.");
         }
 
         const role = String(profile.role || "").toLowerCase();
+
         if (!["admin", "administrator"].includes(role)) {
-          throw new Error("You are not authorized for this login panel.");
-        }
-        if (profile.status === "disabled") {
-          throw new Error("Your account is disabled.");
+          throw new Error(
+            "You are not authorized for the administrator panel."
+          );
         }
 
-        // 3. Confirm session is persisted in storage before redirecting
-        const { data: sessionCheck } = await supabase.auth.getSession();
-        if (!sessionCheck?.session) {
-          throw new Error("Failed to persist Supabase session.");
+        // Confirm session
+        const { data: sessionCheck, error: sessionError } =
+          await supabase.auth.getSession();
+
+        if (sessionError) throw sessionError;
+
+        if (!sessionCheck.session) {
+          throw new Error("Administrator session was not saved.");
         }
+
+        message.textContent = "Login successful. Opening dashboard...";
 
         window.location.replace("admin.html");
         return;
       }
 
-      // Landlord & Tenant login flow via Firebase Auth + Firestore
-      const result = await signInWithEmailAndPassword(auth, email, password);
+      // LANDLORD AND TENANT LOGIN - FIREBASE
+
+      const result = await signInWithEmailAndPassword(
+        auth,
+        email,
+        password
+      );
 
       const userRef = doc(db, "users", result.user.uid);
       const userSnap = await getDoc(userRef);
@@ -107,7 +124,9 @@ if (loginForm) {
       };
 
       if (!allowedRoles[selectedRole]?.includes(role)) {
-        throw new Error("You are not authorized for this login panel.");
+        throw new Error(
+          "You are not authorized for this login panel."
+        );
       }
 
       if (profile.status === "disabled") {
@@ -115,22 +134,27 @@ if (loginForm) {
       }
 
       if (selectedRole === "landlord") {
-        window.location.href = "landlord.html";
+        window.location.replace("landlord.html");
       } else {
-        window.location.href = "tenant.html";
+        window.location.replace("tenant.html");
       }
+
     } catch (error) {
+
       if (selectedRole === "admin") {
         await supabase.auth.signOut();
       } else if (auth.currentUser) {
         await signOut(auth);
       }
+
       message.textContent = error.message;
     }
   });
 }
 
-// TENANT REGISTRATION (Firebase)
+
+// TENANT REGISTRATION - FIREBASE
+
 const registerForm = document.getElementById("registerForm");
 
 if (registerForm) {
@@ -145,7 +169,11 @@ if (registerForm) {
     message.textContent = "Creating your account...";
 
     try {
-      const result = await createUserWithEmailAndPassword(auth, email, password);
+      const result = await createUserWithEmailAndPassword(
+        auth,
+        email,
+        password
+      );
 
       await setDoc(doc(db, "users", result.user.uid), {
         name,
@@ -156,8 +184,11 @@ if (registerForm) {
 
       await signOut(auth);
 
-      message.textContent = "Registration successful! You can now log in.";
+      message.textContent =
+        "Registration successful! You can now log in.";
+
       registerForm.reset();
+
     } catch (error) {
       message.textContent = error.message;
     }
