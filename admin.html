@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -282,9 +283,9 @@ th{background:#121212;color:var(--gold)}
 <div id="tenants" class="section">
   <div class="content">
     <h2>Tenant Management</h2>
-    <p>View and manage tenant accounts synced from Supabase <code>users</code>.</p>
+    <p>View tenant accounts synchronized from Supabase <code>tenants</code>.</p>
     <div class="toolbar">
-      <input id="tenantSearch" type="search" placeholder="Search name, email, phone, unit, ID...">
+      <input id="tenantSearch" type="search" placeholder="Search name, email, Firebase UID...">
     </div>
     <div class="table-wrap">
       <table>
@@ -423,79 +424,136 @@ function escapeHtml(value){
 
 function pick(row, keys, fallback = ""){
   if(!row) return fallback;
+
   for(const key of keys){
-    if(Object.prototype.hasOwnProperty.call(row, key) && row[key] !== null && row[key] !== undefined && row[key] !== ""){
+    if(
+      Object.prototype.hasOwnProperty.call(row, key) &&
+      row[key] !== null &&
+      row[key] !== undefined &&
+      row[key] !== ""
+    ){
       return row[key];
     }
   }
+
   const normalized = new Map(
-    Object.entries(row).map(([k, v]) => [k.toLowerCase().replace(/[\s_-]+/g, ""), v])
+    Object.entries(row).map(([k, v]) => [
+      k.toLowerCase().replace(/[\s_-]+/g, ""),
+      v
+    ])
   );
+
   for(const key of keys){
     const normKey = key.toLowerCase().replace(/[\s_-]+/g, "");
     if(normalized.has(normKey)){
       const val = normalized.get(normKey);
-      if(val !== null && val !== undefined && val !== "") return val;
+      if(val !== null && val !== undefined && val !== ""){
+        return val;
+      }
     }
   }
+
   return fallback;
 }
 
 function formatDate(value){
   if(!value) return "—";
   const date = new Date(value);
-  return Number.isNaN(date.getTime()) ? String(value) : date.toLocaleString();
+  return Number.isNaN(date.getTime())
+    ? String(value)
+    : date.toLocaleString();
 }
 
 function getPaymentTime(row){
-  return pick(row, ["Time", "time", "created_at", "createdAt", "updated_at", "updatedAt"], "");
+  return pick(row, [
+    "Time",
+    "time",
+    "created_at",
+    "createdAt",
+    "updated_at",
+    "updatedAt"
+  ], "");
 }
 
 function getPaymentTenantRef(row){
-  const tenant = pick(row, ["tenant name", "tenant_name", "tenantName"], "");
-  const account = pick(row, ["account_number", "accountNumber", "accountReference", "unit", "ref"], "");
-  if(tenant && account && tenant !== account) return `${tenant} (${account})`;
+  const tenant = pick(row, [
+    "tenant name",
+    "tenant_name",
+    "tenantName"
+  ], "");
+
+  const account = pick(row, [
+    "account_number",
+    "accountNumber",
+    "accountReference",
+    "unit",
+    "ref"
+  ], "");
+
+  if(tenant && account && tenant !== account){
+    return `${tenant} (${account})`;
+  }
+
   return tenant || account || "—";
 }
 
 function getPaymentAmount(row){
-  const raw = pick(row, ["Amount", "amount", "amount_paid", "amountPaid"], 0);
+  const raw = pick(row, [
+    "Amount",
+    "amount",
+    "amount_paid",
+    "amountPaid"
+  ], 0);
+
   const num = Number(String(raw).replace(/[^0-9.-]+/g, ""));
   return Number.isFinite(num) ? num : 0;
 }
 
 function getPaymentStatus(row){
-  return String(pick(row, ["status", "payment_status"], "pending")).toLowerCase();
+  return String(
+    pick(row, ["status", "payment_status"], "pending")
+  ).toLowerCase();
 }
 
 function renderUsersTable(tbody,rows,searchInput,extraColFn,emptyMsg){
   const q = (searchInput?.value || "").trim().toLowerCase();
+
   const filtered = rows.filter(row => {
     const haystack = [
-      pick(row, ["id", "user_id"]),
+      pick(row, ["firebase_uid", "id", "user_id"]),
       pick(row, ["name", "full_name", "fullName", "displayName", "tenant name"]),
       pick(row, ["email"]),
       pick(row, ["phone", "phone_number"]),
       pick(row, ["role"]),
       pick(row, ["unit", "unit_number", "unitNumber"])
     ].join(" ").toLowerCase();
+
     return !q || haystack.includes(q);
   });
 
   if(!filtered.length){
-    tbody.innerHTML = `<tr><td colspan="5">${escapeHtml(emptyMsg)}</td></tr>`;
+    tbody.innerHTML = `
+      <tr><td colspan="5">${escapeHtml(emptyMsg)}</td></tr>
+    `;
     return;
   }
 
   tbody.innerHTML = filtered.map(row => {
-    const name = pick(row, ["name", "full_name", "fullName", "displayName", "tenant name"], "—");
+    const name = pick(row, [
+      "name",
+      "full_name",
+      "fullName",
+      "displayName",
+      "tenant name"
+    ], "—");
+
     return `
       <tr>
         <td>${escapeHtml(name)}</td>
         <td>${escapeHtml(pick(row, ["email"], "—"))}</td>
         <td>${escapeHtml(pick(row, ["phone", "phone_number"], "—"))}</td>
         <td>${escapeHtml(extraColFn(row))}</td>
-        <td>${escapeHtml(pick(row, ["id", "user_id"], "—"))}</td>
+        <td>${escapeHtml(pick(row, ["firebase_uid", "id", "user_id"], "—"))}</td>
       </tr>
     `;
   }).join("");
@@ -503,6 +561,7 @@ function renderUsersTable(tbody,rows,searchInput,extraColFn,emptyMsg){
 
 function renderBuildings(){
   const q = (buildingSearch?.value || "").trim().toLowerCase();
+
   const filtered = buildingRows.filter(row => {
     const haystack = [
       pick(row, ["id"]),
@@ -511,11 +570,14 @@ function renderBuildings(){
       pick(row, ["owner_name", "ownerName", "landlord_email", "landlord_id", "landlordId"]),
       pick(row, ["units_count", "unitsCount", "total_units", "totalUnits", "units"])
     ].join(" ").toLowerCase();
+
     return !q || haystack.includes(q);
   });
 
   if(!filtered.length){
-    buildingsBody.innerHTML = `<tr><td colspan="5">No buildings found.</td></tr>`;
+    buildingsBody.innerHTML = `
+      <tr><td colspan="5">No buildings found.</td></tr>
+    `;
     return;
   }
 
@@ -536,13 +598,16 @@ function renderPayments(){
 
   const filtered = paymentRows.filter(row => {
     const rowStatus = getPaymentStatus(row);
-    const matchesStatus = statusFilter === "all" || rowStatus === statusFilter;
+    const matchesStatus =
+      statusFilter === "all" || rowStatus === statusFilter;
+
     const haystack = [
       getPaymentTenantRef(row),
       pick(row, ["phone", "phone_number"]),
       pick(row, ["receipt_number", "receiptNumber", "receipt"]),
       pick(row, ["description", "notes", "result_desc", "resultDesc"])
     ].join(" ").toLowerCase();
+
     return matchesStatus && (!q || haystack.includes(q));
   });
 
@@ -550,19 +615,36 @@ function renderPayments(){
     .filter(row => getPaymentStatus(row) === "paid")
     .reduce((sum,row) => sum + getPaymentAmount(row), 0);
 
-  paidTotalEl.textContent = `Total Paid: KES ${paidSum.toLocaleString()}`;
+  paidTotalEl.textContent =
+    `Total Paid: KES ${paidSum.toLocaleString()}`;
 
   if(!filtered.length){
-    paymentsBody.innerHTML = `<tr><td colspan="7">No matching payments found.</td></tr>`;
+    paymentsBody.innerHTML = `
+      <tr><td colspan="7">No matching payments found.</td></tr>
+    `;
     return;
   }
 
   paymentsBody.innerHTML = filtered.map(row => {
     const st = getPaymentStatus(row);
-    const badgeClass = ["paid","pending","failed"].includes(st) ? st : "pending";
+    const badgeClass = ["paid","pending","failed"].includes(st)
+      ? st
+      : "pending";
+
     const amount = getPaymentAmount(row).toLocaleString();
-    const receipt = pick(row, ["receipt_number", "receiptNumber", "receipt"], "—");
-    const notes = pick(row, ["result_desc", "resultDesc", "description", "notes"], "—");
+    const receipt = pick(row, [
+      "receipt_number",
+      "receiptNumber",
+      "receipt"
+    ], "—");
+
+    const notes = pick(row, [
+      "result_desc",
+      "resultDesc",
+      "description",
+      "notes"
+    ], "—");
+
     return `
       <tr>
         <td>${escapeHtml(formatDate(getPaymentTime(row)))}</td>
@@ -579,8 +661,27 @@ function renderPayments(){
 
 paymentSearch.addEventListener("input", renderPayments);
 paymentStatusFilter.addEventListener("change", renderPayments);
-landlordSearch.addEventListener("input", () => renderUsersTable(landlordsBody, landlordRows, landlordSearch, r => pick(r, ["role"], "landlord"), "No landlords found."));
-tenantSearch.addEventListener("input", () => renderUsersTable(tenantsBody, tenantRows, tenantSearch, r => pick(r, ["unit", "unit_number", "unitNumber"], "—"), "No tenants found."));
+
+landlordSearch.addEventListener("input", () => {
+  renderUsersTable(
+    landlordsBody,
+    landlordRows,
+    landlordSearch,
+    r => pick(r, ["role"], "landlord"),
+    "No landlords found."
+  );
+});
+
+tenantSearch.addEventListener("input", () => {
+  renderUsersTable(
+    tenantsBody,
+    tenantRows,
+    tenantSearch,
+    r => pick(r, ["unit", "unit_number", "unitNumber"], "—"),
+    "No tenants found."
+  );
+});
+
 buildingSearch.addEventListener("input", renderBuildings);
 
 async function fetchPayments(){
@@ -590,16 +691,23 @@ async function fetchPayments(){
     .order("created_at", { ascending: false });
 
   if(error && /created_at|column/i.test(error.message)){
-    ({ data, error } = await supabase.from("payments").select("*"));
+    ({ data, error } = await supabase
+      .from("payments")
+      .select("*"));
   }
 
   if(error){
-    paymentsBody.innerHTML = `<tr><td colspan="7">Payments error: ${escapeHtml(error.message)}</td></tr>`;
+    paymentsBody.innerHTML = `
+      <tr><td colspan="7">Payments error: ${escapeHtml(error.message)}</td></tr>
+    `;
     return;
   }
 
   paymentRows = data || [];
-  document.getElementById("paymentCount").textContent = paymentRows.length;
+
+  document.getElementById("paymentCount").textContent =
+    paymentRows.length;
+
   renderPayments();
 }
 
@@ -614,7 +722,9 @@ function subscribePaymentsRealtime(){
     .on(
       "postgres_changes",
       { event: "*", schema: "public", table: "payments" },
-      async () => { await fetchPayments(); }
+      async () => {
+        await fetchPayments();
+      }
     )
     .subscribe();
 }
@@ -622,6 +732,7 @@ function subscribePaymentsRealtime(){
 async function initDashboard(session){
   const user = session?.user;
   if(!user) return;
+
   if(initializedForUserId === user.id) return;
   initializedForUserId = user.id;
 
@@ -633,41 +744,84 @@ async function initDashboard(session){
       .maybeSingle();
 
     if(profileError){
-      statusEl.textContent = "Profile lookup failed: " + profileError.message;
+      statusEl.textContent =
+        "Profile lookup failed: " + profileError.message;
       initializedForUserId = null;
       return;
     }
 
     if(!profile){
-      statusEl.textContent = `No users row found for auth user ${user.id}.`;
+      statusEl.textContent =
+        `No users row found for auth user ${user.id}.`;
       initializedForUserId = null;
       return;
     }
 
     const role = String(profile.role || "").toLowerCase();
+
     if(!["admin","administrator"].includes(role)){
-      statusEl.textContent = `Signed in as ${user.email || user.id}, but role is '${profile.role || "none"}' (admin required).`;
+      statusEl.textContent =
+        `Signed in as ${user.email || user.id}, but role is '${profile.role || "none"}' (admin required).`;
       return;
     }
 
-    statusEl.textContent = `Administrator authenticated (${user.email || user.id}).`;
+    statusEl.textContent =
+      `Administrator authenticated (${user.email || user.id}).`;
 
-    const { data: users, error: usersError } = await supabase.from("users").select("*");
+    // Load landlords from public.users.
+    const { data: users, error: usersError } = await supabase
+      .from("users")
+      .select("*");
+
     if(usersError) throw usersError;
 
-    landlordRows = (users || []).filter(r => String(r.role || "").toLowerCase() === "landlord");
-    tenantRows = (users || []).filter(r => String(r.role || "").toLowerCase() === "tenant");
+    landlordRows = (users || []).filter(
+      r => String(r.role || "").toLowerCase() === "landlord"
+    );
 
-    document.getElementById("landlordCount").textContent = landlordRows.length;
-    document.getElementById("tenantCount").textContent = tenantRows.length;
-    renderUsersTable(landlordsBody, landlordRows, landlordSearch, r => pick(r, ["role"], "landlord"), "No landlords found.");
-    renderUsersTable(tenantsBody, tenantRows, tenantSearch, r => pick(r, ["unit", "unit_number", "unitNumber"], "—"), "No tenants found.");
+    // Load tenants from public.tenants.
+    const { data: tenants, error: tenantsError } = await supabase
+      .from("tenants")
+      .select("*");
 
-    const { data: buildings, error: buildingsError } = await supabase.from("buildings").select("*");
+    if(tenantsError) throw tenantsError;
+
+    tenantRows = tenants || [];
+
+    document.getElementById("landlordCount").textContent =
+      landlordRows.length;
+
+    document.getElementById("tenantCount").textContent =
+      tenantRows.length;
+
+    renderUsersTable(
+      landlordsBody,
+      landlordRows,
+      landlordSearch,
+      r => pick(r, ["role"], "landlord"),
+      "No landlords found."
+    );
+
+    renderUsersTable(
+      tenantsBody,
+      tenantRows,
+      tenantSearch,
+      r => pick(r, ["unit", "unit_number", "unitNumber"], "—"),
+      "No tenants found."
+    );
+
+    // Load buildings.
+    const { data: buildings, error: buildingsError } = await supabase
+      .from("buildings")
+      .select("*");
+
     if(buildingsError) throw buildingsError;
 
     buildingRows = buildings || [];
-    document.getElementById("buildingCount").textContent = buildingRows.length;
+
+    document.getElementById("buildingCount").textContent =
+      buildingRows.length;
+
     renderBuildings();
 
     settingsBody.innerHTML = `
@@ -680,23 +834,36 @@ async function initDashboard(session){
 
     await fetchPayments();
     subscribePaymentsRealtime();
+
   }catch(error){
-    statusEl.textContent = "Database access error: " + error.message;
+    statusEl.textContent =
+      "Database access error: " + error.message;
   }
 }
 
 async function bootstrapAuth(){
-  const { data: { session }, error } = await supabase.auth.getSession();
+  const {
+    data: { session },
+    error
+  } = await supabase.auth.getSession();
+
   if(error){
     statusEl.textContent = "Session error: " + error.message;
-    paymentsBody.innerHTML = `<tr><td colspan="7">Session error: ${escapeHtml(error.message)}</td></tr>`;
+    paymentsBody.innerHTML = `
+      <tr><td colspan="7">Session error: ${escapeHtml(error.message)}</td></tr>
+    `;
     return;
   }
+
   if(session?.user){
     await initDashboard(session);
   } else {
-    statusEl.textContent = "No active session found on admin.html. Sign in from index.html first.";
-    paymentsBody.innerHTML = `<tr><td colspan="7">No active session found. Click "Go to Login" to sign in.</td></tr>`;
+    statusEl.textContent =
+      "No active session found on admin.html. Sign in from index.html first.";
+
+    paymentsBody.innerHTML = `
+      <tr><td colspan="7">No active session found. Click "Go to Login" to sign in.</td></tr>
+    `;
   }
 }
 
@@ -706,11 +873,16 @@ supabase.auth.onAuthStateChange(async (event, nextSession) => {
       supabase.removeChannel(paymentsChannel);
       paymentsChannel = null;
     }
+
     initializedForUserId = null;
     statusEl.textContent = "Signed out.";
-    paymentsBody.innerHTML = `<tr><td colspan="7">Signed out.</td></tr>`;
+
+    paymentsBody.innerHTML = `
+      <tr><td colspan="7">Signed out.</td></tr>
+    `;
     return;
   }
+
   if(nextSession?.user){
     await initDashboard(nextSession);
   }
@@ -721,7 +893,9 @@ window.logout = async () => {
     supabase.removeChannel(paymentsChannel);
     paymentsChannel = null;
   }
+
   initializedForUserId = null;
+
   await supabase.auth.signOut();
   location.replace("index.html");
 };
