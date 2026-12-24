@@ -1,157 +1,348 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Tenant Dashboard - Paybill Payment</title>
-  <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
-    body { background-color: #f4f6f8; display: flex; justify-content: center; align-items: center; min-height: 100vh; padding: 20px; }
-    .card { background: #ffffff; width: 100%; max-width: 460px; padding: 28px; border-radius: 12px; box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08); }
-    h1 { font-size: 1.4rem; color: #1f2937; margin-bottom: 6px; }
-    p.subtitle { font-size: 0.9rem; color: #6b7280; margin-bottom: 22px; }
-    .form-group { margin-bottom: 14px; }
-    label { display: block; font-size: 0.85rem; font-weight: 600; color: #374151; margin-bottom: 6px; }
-    input { width: 100%; padding: 10px 12px; border: 1px solid #d1d5db; border-radius: 8px; font-size: 0.95rem; outline: none; transition: border-color 0.2s; }
-    input:focus { border-color: #16a34a; }
-    .total-box { background-color: #f9fafb; border: 1px solid #e5e7eb; border-radius: 8px; padding: 12px; margin: 16px 0; display: flex; justify-content: space-between; align-items: center; font-weight: 700; color: #111827; }
-    button { width: 100%; padding: 12px; background-color: #16a34a; color: #ffffff; border: none; border-radius: 8px; font-size: 1rem; font-weight: 600; cursor: pointer; transition: background-color 0.2s; }
-    button:hover { background-color: #15803d; }
-    button:disabled { background-color: #9ca3af; cursor: not-allowed; }
-    #statusMessage { margin-top: 16px; padding: 12px; border-radius: 8px; font-size: 0.9rem; display: none; white-space: pre-wrap; }
-    .status-success { background-color: #dcfce7; color: #166534; border: 1px solid #bbf7d0; }
-    .status-error { background-color: #fee2e2; color: #991b1b; border: 1px solid #fecaca; }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Virginland | Tenant Payments</title>
+
+<style>
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  font-family: Arial, sans-serif;
+}
+
+body {
+  background: #090909;
+  color: #fff;
+  min-height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 20px;
+}
+
+.card {
+  background: #171717;
+  width: 100%;
+  max-width: 460px;
+  padding: 28px;
+  border: 1px solid #b58b35;
+  border-radius: 12px;
+}
+
+h1 {
+  color: #d6ad55;
+  font-size: 23px;
+  margin-bottom: 8px;
+}
+
+.subtitle {
+  color: #aaa;
+  font-size: 14px;
+  margin-bottom: 24px;
+}
+
+.form-group {
+  margin-bottom: 15px;
+}
+
+label {
+  display: block;
+  margin-bottom: 7px;
+  font-size: 13px;
+  color: #d6ad55;
+  font-weight: bold;
+}
+
+input {
+  width: 100%;
+  padding: 12px;
+  border: 1px solid #444;
+  background: #090909;
+  color: white;
+  border-radius: 7px;
+  outline: none;
+}
+
+input:focus {
+  border-color: #d6ad55;
+}
+
+.total-box {
+  display: flex;
+  justify-content: space-between;
+  padding: 15px;
+  margin: 20px 0;
+  background: #090909;
+  border: 1px solid #b58b35;
+  border-radius: 8px;
+  font-weight: bold;
+}
+
+#totalDisplay {
+  color: #d6ad55;
+}
+
+button {
+  width: 100%;
+  padding: 14px;
+  border: none;
+  border-radius: 7px;
+  background: #d6ad55;
+  color: #090909;
+  font-size: 16px;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+button:disabled {
+  opacity: .6;
+  cursor: not-allowed;
+}
+
+#statusMessage {
+  display: none;
+  margin-top: 16px;
+  padding: 12px;
+  border-radius: 7px;
+  font-size: 14px;
+  white-space: pre-wrap;
+}
+
+.status-success {
+  display: block !important;
+  background: #17351e;
+  color: #9be5a7;
+}
+
+.status-error {
+  display: block !important;
+  background: #451b1b;
+  color: #ffaaaa;
+}
+</style>
 </head>
+
 <body>
-  <div class="card">
-    <h1>Tenant Rent &amp; Bills Payment</h1>
-    <p class="subtitle">Pay securely via M-Pesa Paybill</p>
 
-    <form id="paybillForm">
-      <div class="form-group">
-        <label for="phone">M-Pesa Phone Number</label>
-        <input type="tel" id="phone" placeholder="254712345678" pattern="254[0-9]{9}" required />
-      </div>
-      <div class="form-group">
-        <label for="paybill">Paybill Business Number</label>
-        <input type="text" id="paybill" placeholder="e.g. 247247" required />
-      </div>
-      <div class="form-group">
-        <label for="account">Account Number (House / Unit)</label>
-        <input type="text" id="account" placeholder="e.g. House A4" required />
-      </div>
-      <div class="form-group">
-        <label for="rent">Rent (KES)</label>
-        <input type="number" id="rent" class="bill-input" min="0" step="1" value="0" required />
-      </div>
-      <div class="form-group">
-        <label for="water">Water Bill (KES)</label>
-        <input type="number" id="water" class="bill-input" min="0" step="1" value="0" required />
-      </div>
-      <div class="form-group">
-        <label for="electricity">Electricity Bill (KES)</label>
-        <input type="number" id="electricity" class="bill-input" min="0" step="1" value="0" required />
-      </div>
-      <div class="form-group">
-        <label for="description">Description (Optional)</label>
-        <input type="text" id="description" placeholder="e.g. December Rent, Water &amp; Electricity" />
-      </div>
-      <div class="total-box">
-        <span>Total Amount</span>
-        <span id="totalDisplay">KES 0</span>
-      </div>
-      <button type="submit" id="submitBtn">Pay Now</button>
-    </form>
+<div class="card">
 
-    <div id="statusMessage"></div>
-  </div>
+<h1>Tenant Rent & Bills Payment</h1>
+<p class="subtitle">
+Virginland Property Management
+</p>
 
-  <script>
-    const SUPABASE_FUNCTION_URL =
-      "https://qmtzdavlcxwktzygusxf.supabase.co/functions/v1/mpesa-sdk";
-    const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InFtdHpkYXZsY3h3a3R6eWd1c3hmIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc2NjIyNDMsImV4cCI6MjExMzIzODI0M30.AAmFlK8QAppxTlXwRvSsl2iaA0jMrnsGLpnl8RAUSBE";
+<form id="paybillForm">
 
-    const form = document.getElementById("paybillForm");
-    const submitBtn = document.getElementById("submitBtn");
-    const statusMessage = document.getElementById("statusMessage");
-    const totalDisplay = document.getElementById("totalDisplay");
-    const billInputs = document.querySelectorAll(".bill-input");
+<div class="form-group">
+<label for="phone">M-Pesa Phone Number</label>
+<input
+type="tel"
+id="phone"
+placeholder="254712345678"
+pattern="254[0-9]{9}"
+required>
+</div>
 
-    function getBreakdown() {
-      const rent = Number(document.getElementById("rent").value) || 0;
-      const water = Number(document.getElementById("water").value) || 0;
-      const electricity = Number(document.getElementById("electricity").value) || 0;
-      return { rent, water, electricity, total: rent + water + electricity };
-    }
+<div class="form-group">
+<label for="account">House / Unit Number</label>
+<input
+type="text"
+id="account"
+placeholder="House A4"
+required>
+</div>
 
-    function updateTotal() {
-      const { total } = getBreakdown();
-      totalDisplay.textContent = `KES ${total.toLocaleString()}`;
-    }
+<div class="form-group">
+<label for="rent">Rent (KES)</label>
+<input
+type="number"
+id="rent"
+class="bill-input"
+min="0"
+step="1"
+value="0"
+required>
+</div>
 
-    billInputs.forEach((input) => input.addEventListener("input", updateTotal));
+<div class="form-group">
+<label for="water">Water Bill (KES)</label>
+<input
+type="number"
+id="water"
+class="bill-input"
+min="0"
+step="1"
+value="0"
+required>
+</div>
 
-    function showStatus(message, isSuccess) {
-      statusMessage.textContent = message;
-      statusMessage.className = isSuccess ? "status-success" : "status-error";
-      statusMessage.style.display = "block";
-    }
+<div class="form-group">
+<label for="electricity">Electricity Bill (KES)</label>
+<input
+type="number"
+id="electricity"
+class="bill-input"
+min="0"
+step="1"
+value="0"
+required>
+</div>
 
-    form.addEventListener("submit", async (e) => {
-      e.preventDefault();
-      const { rent, water, electricity, total } = getBreakdown();
-      if (total <= 0) {
-        showStatus("Error: Please enter an amount greater than 0 for at least one bill.", false);
-        return;
-      }
+<div class="form-group">
+<label for="description">Payment Description</label>
+<input
+type="text"
+id="description"
+placeholder="Rent, Water and Electricity">
+</div>
 
-      submitBtn.disabled = true;
-      submitBtn.textContent = "Processing...";
-      statusMessage.style.display = "none";
+<div class="total-box">
+<span>Total Amount</span>
+<span id="totalDisplay">KES 0</span>
+</div>
 
-      const payload = {
-        phone: document.getElementById("phone").value.trim(),
-        paybillNumber: document.getElementById("paybill").value.trim(),
-        accountNumber: document.getElementById("account").value.trim(),
-        amount: total,
-        breakdown: { rent, water, electricity },
-        description:
-          document.getElementById("description").value.trim() ||
-          "Rent, Water & Electricity Payment",
-      };
+<button type="submit" id="submitBtn">
+Pay Now
+</button>
 
-      try {
-        const response = await fetch(SUPABASE_FUNCTION_URL, {
-          method: "POST",
-          headers: {
-            Authorization: `Bearer ${SUPABASE_ANON_KEY}`,
-            apikey: SUPABASE_ANON_KEY,
-            "Content-Type": "application/json",
-          },
-          body: JSON.stringify(payload),
-        });
+</form>
 
-        const data = await response.json().catch(() => ({}));
-        if (!response.ok) {
-          throw new Error(data.error || data.message || "Payment request failed.");
-        }
+<div id="statusMessage"></div>
 
-        showStatus(
-          `Payment initiated for KES ${total.toLocaleString()}! Check your phone to enter your M-Pesa PIN.`,
-          true
-        );
-        form.reset();
-        updateTotal();
-      } catch (err) {
-        showStatus(`Error: ${err.message}`, false);
-      } finally {
-        submitBtn.disabled = false;
-        submitBtn.textContent = "Pay Now";
-      }
+</div>
+
+<script>
+const SUPABASE_FUNCTION_URL =
+"https://qmtzdavlcxwktzygusxf.supabase.co/functions/v1/mpesa-sdk";
+
+/*
+Use your Supabase project's public anon/publishable
+key here if required by your project's API configuration.
+Never put a service-role key or Daraja secret in this file.
+*/
+const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InFtdHpkYXZsY3h3a3R6eWd1c3hmIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc2NjIyNDMsImV4cCI6MjExMzIzODI0M30.AAmFlK8QAppxTlXwRvSsl2iaA0jMrnsGLpnl8RAUSBE";
+
+const form = document.getElementById("paybillForm");
+const submitBtn = document.getElementById("submitBtn");
+const statusMessage = document.getElementById("statusMessage");
+const totalDisplay = document.getElementById("totalDisplay");
+
+const billInputs = document.querySelectorAll(".bill-input");
+
+function getBreakdown() {
+  const rent = Number(document.getElementById("rent").value) || 0;
+  const water = Number(document.getElementById("water").value) || 0;
+  const electricity = Number(document.getElementById("electricity").value) || 0;
+
+  return {
+    rent,
+    water,
+    electricity,
+    total: rent + water + electricity
+  };
+}
+
+function updateTotal() {
+  const { total } = getBreakdown();
+
+  totalDisplay.textContent =
+    "KES " + total.toLocaleString();
+}
+
+billInputs.forEach(input => {
+  input.addEventListener("input", updateTotal);
+});
+
+function showStatus(message, success) {
+  statusMessage.textContent = message;
+  statusMessage.className =
+    success ? "status-success" : "status-error";
+}
+
+form.addEventListener("submit", async function(e) {
+  e.preventDefault();
+
+  const { rent, water, electricity, total } = getBreakdown();
+
+  if (total <= 0) {
+    showStatus(
+      "Please enter an amount greater than zero.",
+      false
+    );
+    return;
+  }
+
+  if (!/^254[0-9]{9}$/.test(
+    document.getElementById("phone").value.trim()
+  )) {
+    showStatus(
+      "Enter a valid phone number starting with 254.",
+      false
+    );
+    return;
+  }
+
+  if (
+    SUPABASE_ANON_KEY === "YOUR_PUBLIC_SUPABASE_ANON_KEY"
+  ) {
+    showStatus(
+      "Payment setup is incomplete. Configure the public Supabase key first.",
+      false
+    );
+    return;
+  }
+
+  submitBtn.disabled = true;
+  submitBtn.textContent = "Processing...";
+  statusMessage.style.display = "none";
+
+  const payload = {
+    phone: document.getElementById("phone").value.trim(),
+    amount: total,
+    accountReference: document.getElementById("account").value.trim(),
+    transactionDesc:
+      document.getElementById("description").value.trim() ||
+      "Rent, Water and Electricity Payment"
+  };
+
+  try {
+    const response = await fetch(SUPABASE_FUNCTION_URL, {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${SUPABASE_ANON_KEY}`,
+        apikey: SUPABASE_ANON_KEY,
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify(payload)
     });
 
-    updateTotal();
-  </script>
+    const data = await response.json().catch(() => ({}));
+
+    if (!response.ok) {
+      throw new Error(
+        data.error || data.message || "Payment request failed."
+      );
+    }
+
+    showStatus(
+      "Request accepted by the server. Check the response before treating the payment as complete.",
+      true
+    );
+
+  } catch (error) {
+    showStatus("Error: " + error.message, false);
+
+  } finally {
+    submitBtn.disabled = false;
+    submitBtn.textContent = "Pay Now";
+  }
+});
+
+updateTotal();
+</script>
+
 </body>
 </html>
