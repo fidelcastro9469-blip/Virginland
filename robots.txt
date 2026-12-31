@@ -1,0 +1,5 @@
+
+User-agent: *
+Allow: /
+
+Sitemap: https://fidelcastro9469-blip.github.io/Virginland/sitemap.xml
